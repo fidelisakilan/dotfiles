@@ -1,0 +1,18 @@
+# Hyprland global shortcuts the shell registers (as shell:<kind>.<target>),
+# one per line: a menu route to toggle, a panel plugin to toggle, a volume or
+# brightness key, or an argument-free IPC call as target.method. Bind them in
+# hyprland.lua with hl.dsp.global("shell:<kind>.<target>").
+menu system
+panel shell.audio
+panel shell.bluetooth
+panel shell.network
+panel shell.display
+audio raise
+audio lower
+audio mute-toggle
+brightness raise
+brightness lower
+ipc media.playPause
+ipc media.next
+ipc media.previous
+ipc notifications.dismissOne

@@ -1,0 +1,12 @@
+#!/bin/bash
+
+# Start the screensaver in a fullscreen terminal, unless it is already up,
+# the session is locked, or tte (python-terminaltexteffects) is missing.
+
+command -v tte >/dev/null || exit 0
+pgrep -f -- '--class=shell.screensaver' >/dev/null && exit 0
+shell-hyprland-session-locked && exit 0
+
+exec setsid ghostty --class=shell.screensaver --confirm-close-surface=false --scrollbar=never \
+  --window-padding-x=0 --window-padding-y=0 --window-padding-balance=true \
+  -e "$HOME/.config/quickshell/bin/shell-screensaver" >/dev/null 2>&1

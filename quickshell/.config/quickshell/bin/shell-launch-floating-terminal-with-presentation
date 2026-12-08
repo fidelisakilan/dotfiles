@@ -1,0 +1,10 @@
+#!/bin/bash
+
+# Run a command in a floating terminal and keep it open until a key is pressed:
+# shell-launch-floating-terminal-with-presentation <command...>
+
+cmd="$*"
+# 130 is the user bailing with Ctrl-C; anything else waits for a key.
+script="$cmd; code=\$?; if (( code != 130 )); then echo; if (( code == 0 )); then echo Done.; else echo \"Failed (\$code).\"; fi; read -rsn1 -p 'Press any key to close'; fi"
+
+exec setsid uwsm-app -- xdg-terminal-exec --app-id=shell.floating-terminal --title=Terminal -e bash -c "$script"

@@ -1,0 +1,42 @@
+#!/bin/bash
+
+# Runs inside the screensaver terminal: plays random tte effects over
+# screensaver.txt until a key is pressed, the mouse moves, or the window
+# loses focus. Mouse tracking (mode 1003) turns every mouse move or click into
+# input on stdin, so the same read catches it.
+
+art="$HOME/.config/quickshell/screensaver.txt"
+
+in_focus() {
+  hyprctl activewindow -j 2>/dev/null | jq -e '.class == "shell.screensaver"' >/dev/null
+}
+
+finish() {
+  pkill -P $$ -x tte
+  exec "$HOME/.config/quickshell/bin/shell-screensaver-stop"
+}
+trap finish SIGINT SIGTERM SIGHUP SIGQUIT
+
+printf '\033]11;rgb:00/00/00\007'
+printf '\033[?1003h'
+hyprctl eval 'hl.config({ cursor = { invisible = true } })' >/dev/null 2>&1
+
+for _ in {1..20}; do
+  in_focus && break
+  sleep 0.1
+done
+
+# Hyprland sends the new window a synthetic pointer move when it opens and
+# when the cursor hides; drop those reports so they don't end the screensaver.
+sleep 1
+while read -rsn1 -t 0.05; do :; done
+
+while true; do
+  tte -i "$art" --frame-rate 120 --canvas-width 0 --canvas-height 0 --reuse-canvas \
+    --anchor-canvas c --anchor-text c --random-effect --exclude-effects dev_worm \
+    --no-eol --no-restore-cursor &
+  tte_pid=$!
+  while kill -0 "$tte_pid" 2>/dev/null; do
+    if read -rsn1 -t 1 || ! in_focus; then finish; fi
+  done
+done

@@ -1,0 +1,65 @@
+#!/bin/bash
+
+# Log out, reboot, or shut down after closing applications: shell-system <logout|reboot|shutdown>
+
+usage="Usage: shell-system <logout|reboot|shutdown>"
+
+action=${1:-}
+case $action in
+  logout)
+    command=(hyprctl dispatch "hl.dsp.exit()")
+    message="Logging out"
+    failed_title="Logout failed"
+    failed_body="Could not complete logout. Please try again."
+    ;;
+  reboot)
+    command=(systemctl reboot --no-wall)
+    message="Rebooting"
+    failed_title="Reboot failed"
+    failed_body="Could not complete reboot. Please try again."
+    ;;
+  shutdown)
+    command=(systemctl poweroff --no-wall)
+    message="Shutting down"
+    failed_title="Shutdown failed"
+    failed_body="Could not complete shutdown. Please try again."
+    ;;
+  -h | --help)
+    echo "$usage"
+    exit 0
+    ;;
+  *)
+    echo "$usage" >&2
+    exit 2
+    ;;
+esac
+
+exit_session() {
+  shell-osd -i "$action" -m "$message" -d 5000
+
+  # Proceed as soon as apps exit, with a bound for unresponsive windows.
+  timeout 2s shell-hyprland-window-close-all --wait
+  "${command[@]}"
+}
+
+if [[ ${2:-} == "--inhibited" ]]; then
+  exit_session
+elif [[ ${2:-} == "--execute" ]]; then
+  if [[ $action == "shutdown" ]]; then
+    systemd-inhibit --what=sleep:idle:handle-lid-switch \
+      --who=shell --why="Shutdown in progress" --mode=block \
+      "$0" "$action" --inhibited
+  else
+    exit_session
+  fi
+  status=$?
+  if (( status != 0 )); then
+    shell-notification-send -u critical "$failed_title" "$failed_body"
+    exit "$status"
+  fi
+else
+  # Survive closing the terminal that requested the session exit.
+  systemd-run --user --collect --quiet --property=Type=exec --property=RuntimeMaxSec=30s \
+    --setenv=PATH --setenv=HYPRLAND_INSTANCE_SIGNATURE \
+    "$0" "$action" --execute
+fi

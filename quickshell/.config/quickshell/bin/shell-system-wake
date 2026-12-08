@@ -1,0 +1,5 @@
+#!/bin/bash
+
+# Turn the displays back on after the lock screen blanked them.
+
+shell-brightness-display on

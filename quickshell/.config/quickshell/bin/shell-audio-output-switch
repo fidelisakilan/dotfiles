@@ -1,0 +1,30 @@
+#!/bin/bash
+
+# Switch the default audio output to the next available sink and name it on the OSD
+
+set -uo pipefail
+
+current="$(pactl get-default-sink 2>/dev/null)"
+available="$(shell-audio-sink-availability | awk -F'\t' '$2 == 1 {print $1}')"
+
+# node id, name and description of every sink with something plugged in
+mapfile -t sinks < <(pactl -f json list sinks 2>/dev/null |
+  jq -r --arg available "$available" '
+    ($available | split("\n")) as $ok
+    | .[] | select(.name | IN($ok[]))
+    | [.properties["object.id"], .name, .description] | @tsv')
+
+((${#sinks[@]})) || exit 0
+
+next=0
+for i in "${!sinks[@]}"; do
+  IFS=$'\t' read -r _ name _ <<<"${sinks[$i]}"
+  if [[ $name == "$current" ]]; then
+    next=$(((i + 1) % ${#sinks[@]}))
+    break
+  fi
+done
+
+IFS=$'\t' read -r id name description <<<"${sinks[$next]}"
+shell-audio-output-set-default "$id" "$name"
+shell-osd -i volume-high -m "$description"

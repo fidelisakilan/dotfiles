@@ -1,0 +1,145 @@
+#!/bin/bash
+
+# Night light via wlsunset (gamma ramp, so the hardware cursor is tinted too).
+#
+#   shell-toggle-nightlight            toggle
+#   shell-toggle-nightlight on|off     force a state
+#   shell-toggle-nightlight temperature <K>  set the night temperature (saved)
+#   shell-toggle-nightlight --status   print {enabled, temperature, nightTemperature} as JSON
+#   shell-toggle-nightlight --sync     start the schedule / end an expired override
+#
+# Schedule: night from NIGHT_START to DAY_START. A toggle overrides it until
+# the next switch time; --sync (run at login and by --status, which the shell
+# polls every minute) then hands back to the schedule.
+# The night temperature is set from the display panel's slider and kept in
+# NIGHT_TEMP_FILE; MIN/MAX_NIGHT_TEMP match the slider in that panel.
+
+DEFAULT_ON_TEMP=4000
+MIN_NIGHT_TEMP=2500
+MAX_NIGHT_TEMP=5500
+OFF_TEMP=6500
+NIGHT_TEMP_FILE="${XDG_STATE_HOME:-$HOME/.local/state}/shell/nightlight-temperature"
+
+ON_TEMP=$(cat "$NIGHT_TEMP_FILE" 2>/dev/null)
+[[ $ON_TEMP =~ ^[0-9]+$ ]] && (( ON_TEMP >= MIN_NIGHT_TEMP && ON_TEMP <= MAX_NIGHT_TEMP )) || ON_TEMP=$DEFAULT_ON_TEMP
+DAY_START=07:00
+NIGHT_START=18:00
+
+OVERRIDE="${XDG_RUNTIME_DIR:-/tmp}/shell-nightlight-override"
+
+minutes() { local h=${1%:*} m=${1#*:}; echo $((10#$h * 60 + 10#$m)); }
+
+scheduled_temp() {
+  local now day night
+  now=$(minutes "$(date +%H:%M)")
+  day=$(minutes "$DAY_START")
+  night=$(minutes "$NIGHT_START")
+  if (( now >= day && now < night )); then echo $OFF_TEMP; else echo $ON_TEMP; fi
+}
+
+next_switch_epoch() {
+  local now day night next
+  now=$(minutes "$(date +%H:%M)")
+  day=$(minutes "$DAY_START")
+  night=$(minutes "$NIGHT_START")
+  if (( now < day )); then next=$DAY_START
+  elif (( now < night )); then next=$NIGHT_START
+  else next="tomorrow $DAY_START"
+  fi
+  date -d "$next" +%s
+}
+
+stop_wlsunset() {
+  pkill -x wlsunset || return 0
+  for _ in {1..20}; do pgrep -x wlsunset >/dev/null || return 0; sleep 0.05; done
+  pkill -9 -x wlsunset
+}
+
+start_schedule() {
+  stop_wlsunset
+  setsid uwsm-app -- wlsunset -S "$DAY_START" -s "$NIGHT_START" -d 1 \
+    -T "$OFF_TEMP" -t "$ON_TEMP" >/dev/null 2>&1 &
+}
+
+# wlsunset needs high > low, so pin a fixed temperature with a 1 K gap.
+start_fixed() {
+  stop_wlsunset
+  setsid uwsm-app -- wlsunset -T $(($1 + 1)) -t "$1" >/dev/null 2>&1 &
+}
+
+read_override() {
+  [[ -f $OVERRIDE ]] || return 1
+  read -r OVERRIDE_TEMP OVERRIDE_UNTIL <"$OVERRIDE" || return 1
+  [[ $OVERRIDE_TEMP =~ ^[0-9]+$ && $OVERRIDE_UNTIL =~ ^[0-9]+$ ]]
+}
+
+sync_state() {
+  if read_override; then
+    (( $(date +%s) < OVERRIDE_UNTIL )) && return
+    rm -f "$OVERRIDE"
+    start_schedule
+    return
+  fi
+  pgrep -x wlsunset >/dev/null || start_schedule
+}
+
+current_temp() {
+  if read_override; then echo "$OVERRIDE_TEMP"; else scheduled_temp; fi
+}
+
+# Save a new night temperature and, while night light is on, apply it.
+set_night_temp() {
+  local temp=$1 was_on=false
+  [[ $temp =~ ^[0-9]+$ ]] || { echo "temperature must be a number in K" >&2; exit 1; }
+  (( temp < MIN_NIGHT_TEMP )) && temp=$MIN_NIGHT_TEMP
+  (( temp > MAX_NIGHT_TEMP )) && temp=$MAX_NIGHT_TEMP
+  sync_state
+  [[ $(current_temp) != "$OFF_TEMP" ]] && was_on=true
+  mkdir -p "${NIGHT_TEMP_FILE%/*}"
+  echo "$temp" >"$NIGHT_TEMP_FILE"
+  ON_TEMP=$temp
+  if read_override && [[ $OVERRIDE_TEMP != "$OFF_TEMP" ]]; then
+    echo "$ON_TEMP $OVERRIDE_UNTIL" >"$OVERRIDE"
+  fi
+  if $was_on; then
+    if read_override; then start_fixed "$ON_TEMP"; else start_schedule; fi
+  fi
+}
+
+set_temp() {
+  local target=$1
+  if [[ $target == "$(scheduled_temp)" ]]; then
+    rm -f "$OVERRIDE"
+    start_schedule
+  else
+    echo "$target $(next_switch_epoch)" >"$OVERRIDE"
+    if [[ $target == "$OFF_TEMP" ]]; then stop_wlsunset; else start_fixed "$target"; fi
+  fi
+}
+
+case ${1:-toggle} in
+  --status)
+    sync_state
+    temp=$(current_temp)
+    jq -cn --argjson temp "$temp" --argjson on "$ON_TEMP" --argjson off "$OFF_TEMP" \
+      '{enabled: ($temp != $off), temperature: $temp, nightTemperature: $on}'
+    exit 0
+    ;;
+  --sync)
+    sync_state
+    exit 0
+    ;;
+  temperature) set_night_temp "${2:-}" ;;
+  on) set_temp $ON_TEMP ;;
+  off) set_temp $OFF_TEMP ;;
+  toggle)
+    sync_state
+    if [[ $(current_temp) != "$OFF_TEMP" ]]; then set_temp $OFF_TEMP; else set_temp $ON_TEMP; fi
+    ;;
+  *)
+    echo "usage: shell-toggle-nightlight [on|off|temperature <K>|--status|--sync]" >&2
+    exit 1
+    ;;
+esac
+
+shell-ipc -q nightlight refresh

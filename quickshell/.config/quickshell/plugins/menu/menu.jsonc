@@ -1,0 +1,14 @@
+{
+  // Menu definition. IDs are object keys; dotted IDs imply hierarchy
+  // (system.lock belongs under system). A row with an action runs it,
+  // otherwise it is a submenu. Optional fields: aliases (alternate routes),
+  // when (shell condition; row hidden when it fails), checked (✓ when it
+  // succeeds), disabled (row dimmed when it succeeds).
+
+  // System (Super+Escape, power key)
+  "system": {"label":"System","aliases":["power-menu"]},
+  "system.lock": {"label":"Lock","action":"shell-system-lock"},
+  "system.logout": {"label":"Logout","action":"shell-system logout"},
+  "system.reboot": {"label":"Reboot","action":"shell-system reboot"},
+  "system.shutdown": {"label":"Shutdown","action":"shell-system shutdown"}
+}

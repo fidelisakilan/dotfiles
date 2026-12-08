@@ -1,0 +1,76 @@
+#!/bin/bash
+# Windows 11 in Docker (dockurr/windows), reached over RDP.
+# Usage: shell-windows-vm install|launch|stop|status|remove
+# install reads RAM_SIZE, CPU_CORES, DISK_SIZE, WIN_USER, WIN_PASS from the environment.
+
+set -e
+
+DIR="$HOME/.config/windows"
+COMPOSE="$DIR/docker-compose.yml"
+STORAGE="$HOME/.windows"
+
+compose() { docker compose -f "$COMPOSE" "$@"; }
+
+need_install() {
+  [[ -f $COMPOSE ]] || { echo "Not installed. Run: shell-windows-vm install" >&2; exit 1; }
+}
+
+case "$1" in
+install)
+  mkdir -p "$DIR" "$STORAGE"
+  cat >"$COMPOSE" <<EOF
+services:
+  windows:
+    image: dockurr/windows
+    container_name: windows
+    environment:
+      VERSION: "11"
+      RAM_SIZE: "${RAM_SIZE:-8G}"
+      CPU_CORES: "${CPU_CORES:-4}"
+      DISK_SIZE: "${DISK_SIZE:-64G}"
+      USERNAME: "${WIN_USER:-$USER}"
+      PASSWORD: "${WIN_PASS:-windows}"
+    devices:
+      - /dev/kvm
+      - /dev/net/tun
+    cap_add:
+      - NET_ADMIN
+    ports:
+      - 127.0.0.1:8006:8006
+      - 127.0.0.1:3389:3389/tcp
+      - 127.0.0.1:3389:3389/udp
+    volumes:
+      - $STORAGE:/storage
+    restart: "no"
+    stop_grace_period: 2m
+EOF
+  compose up -d
+  echo "Windows is installing. Watch progress at http://127.0.0.1:8006"
+  echo "When the desktop appears, run: shell-windows-vm launch"
+  ;;
+launch)
+  need_install
+  compose up -d
+  user=$(sed -n 's/^ *USERNAME: "\(.*\)"/\1/p' "$COMPOSE")
+  pass=$(sed -n 's/^ *PASSWORD: "\(.*\)"/\1/p' "$COMPOSE")
+  for _ in {1..120}; do
+    (exec 3<>/dev/tcp/127.0.0.1/3389) 2>/dev/null && break
+    sleep 1
+  done
+  exec xfreerdp3 /u:"$user" /p:"$pass" /v:127.0.0.1:3389 /cert:ignore \
+    /title:"Windows" /wm-class:windows-vm /dynamic-resolution /scale-desktop:200 \
+    /sound /microphone /gfx:AVC444 +auto-reconnect +clipboard -grab-keyboard
+  ;;
+stop) need_install; compose down ;;
+status) docker ps -a --filter name=^windows$ --format '{{.Status}}' ;;
+remove)
+  need_install
+  compose down --rmi all
+  rm -rf "$DIR"
+  echo "Container removed. Disk image left at $STORAGE (rm -rf it to free space)."
+  ;;
+*)
+  echo "Usage: shell-windows-vm install|launch|stop|status|remove" >&2
+  exit 1
+  ;;
+esac

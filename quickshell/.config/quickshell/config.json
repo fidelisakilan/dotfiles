@@ -1,0 +1,46 @@
+{
+  "bar": {
+    "background": "opaque",
+    "layout": {
+      "center": [],
+      "centerBegin": [],
+      "centerEnd": [],
+      "left": [
+        {
+          "id": "shell.menu"
+        },
+        {
+          "id": "shell.workspaces"
+        }
+      ],
+      "right": [
+        {
+          "id": "shell.keyboard-layout"
+        },
+        {
+          "id": "shell.audio"
+        },
+        {
+          "id": "shell.display"
+        },
+        {
+          "id": "shell.bluetooth"
+        },
+        {
+          "id": "shell.network"
+        },
+        {
+          "id": "shell.clock",
+          "format": "MM/dd/yyyy h:mm:ss AP"
+        }
+      ]
+    },
+    "position": "top"
+  },
+  "idle": {
+    "lock": 300,
+    "screensaver": 150
+  },
+  "plugins": [],
+  "version": 1
+}

@@ -1,0 +1,16 @@
+#!/bin/bash
+
+# Hide or show the bar. The flag file is what the bar watches.
+
+flag="$HOME/.config/quickshell/state/toggles/bar-off"
+case ${1:-toggle} in
+  on) mkdir -p "${flag%/*}" && touch "$flag" ;;
+  off) rm -f "$flag" ;;
+  *) if [[ -f $flag ]]; then rm -f "$flag"; else mkdir -p "${flag%/*}" && touch "$flag"; fi ;;
+esac
+
+# The shell's watch on the toggles directory can miss flag changes that land in
+# quick succession, stranding the bar off screen until the shell restarts.
+# Nudge the bar to re-read the flag; quiet best-effort so the toggle still
+# works when the shell is not up.
+shell-ipc -q shell.bar syncHidden

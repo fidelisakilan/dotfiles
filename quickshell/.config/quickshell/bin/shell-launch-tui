@@ -1,0 +1,13 @@
+#!/bin/bash
+
+# Run a terminal app in its own terminal window, named after the command so
+# window rules can tell it apart: shell-launch-tui [--app-id=<id>] <command> [args...]
+
+if [[ ${1:-} == --app-id=* ]]; then
+  app_id="${1#--app-id=}"
+  shift
+else
+  app_id="tui.$(basename "$1")"
+fi
+
+exec setsid uwsm-app -- xdg-terminal-exec --app-id="$app_id" -e "$1" "${@:2}"

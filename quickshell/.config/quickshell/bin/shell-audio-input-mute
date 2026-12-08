@@ -1,0 +1,11 @@
+#!/bin/bash
+
+# Toggle the default microphone's mute and show it on the OSD.
+
+wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle >/dev/null
+
+if wpctl get-volume @DEFAULT_AUDIO_SOURCE@ | grep -q MUTED; then
+  shell-osd -i microphone-muted -m "Microphone muted"
+else
+  shell-osd -i microphone -m "Microphone on"
+fi

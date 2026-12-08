@@ -1,0 +1,6 @@
+#!/bin/bash
+
+# Lock the session, back on the first keyboard layout.
+
+shell-ipc lock lock >/dev/null
+hyprctl switchxkblayout all 0 >/dev/null 2>&1

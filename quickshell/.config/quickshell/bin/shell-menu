@@ -1,0 +1,20 @@
+#!/bin/bash
+
+# Open the shell menu: shell-menu [toggle|summon|close] [route]
+# Routes are the ids in plugins/menu/menu.jsonc (system).
+
+set -euo pipefail
+
+verb="${1-toggle}"
+route="${2-system}"
+payload=$(jq -nc --arg menu "$route" '{ menu: $menu }')
+
+case "$verb" in
+  toggle) exec shell-ipc shell toggle shell.menu "$payload" ;;
+  summon) exec shell-ipc shell summon shell.menu "$payload" ;;
+  close) exec shell-ipc shell hide shell.menu ;;
+  *)
+    echo "Usage: shell-menu [toggle|summon|close] [route]" >&2
+    exit 1
+    ;;
+esac

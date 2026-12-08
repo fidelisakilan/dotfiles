@@ -1,0 +1,15 @@
+#!/bin/bash
+
+# Print the kernel backlight that drives the built-in panel, if there is one.
+
+backlight_path=/sys/class/backlight
+
+device=""
+for candidate in "$backlight_path"/amdgpu_bl* "$backlight_path"/intel_backlight "$backlight_path"/acpi_video* "$backlight_path"/*; do
+  if [[ -e $candidate ]]; then
+    device="${candidate##*/}"
+    break
+  fi
+done
+
+[[ -n $device ]] && printf '%s\n' "$device"

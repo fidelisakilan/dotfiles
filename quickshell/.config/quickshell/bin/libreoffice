@@ -1,0 +1,11 @@
+#!/bin/bash
+
+# LibreOffice's GTK3 backend picks dark icons from color-scheme but ignores the
+# Adwaita-dark gtk-theme, leaving faint icons on light toolbars. Force the
+# widget theme to match the current toggle-theme.sh mode.
+
+if [ "$(cat "$HOME/.config/hypr/.theme" 2>/dev/null)" != light ]; then
+  export GTK_THEME=Adwaita:dark
+fi
+
+exec /usr/bin/libreoffice "$@"

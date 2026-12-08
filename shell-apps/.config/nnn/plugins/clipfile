@@ -1,0 +1,30 @@
+#!/usr/bin/python3 -I
+"""Copy nnn's selected files (or the hovered one) to the Wayland clipboard as files."""
+import os
+import subprocess
+import sys
+from urllib.parse import quote
+
+config = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
+sel = os.environ.get("NNN_SEL") or os.path.join(config, "nnn/.selection")
+
+try:
+    with open(sel, "rb") as f:
+        paths = [p for p in f.read().split(b"\0") if p]
+except FileNotFoundError:
+    paths = []
+
+selected = bool(paths)
+if not selected:
+    if len(sys.argv) < 2 or not sys.argv[1]:
+        sys.exit("nothing to copy")
+    paths = [os.fsencode(os.path.abspath(sys.argv[1]))]
+
+uris = "".join(f"file://{quote(p)}\r\n" for p in paths)
+subprocess.run(["wl-copy", "-t", "text/uri-list"], input=uris.encode(), check=True)
+
+# Clear the selection so the next copy doesn't reuse it
+pipe = os.environ.get("NNN_PIPE")
+if selected and pipe:
+    with open(pipe, "w") as f:
+        f.write("-")

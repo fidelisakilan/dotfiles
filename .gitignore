@@ -1,1 +1,5 @@
 .DS_Store
+# Runtime state written by the desktop shell
+quickshell/.config/quickshell/state/
+hypr/.config/hypr/.theme
+hypr/.config/hypr/wallpaper.conf

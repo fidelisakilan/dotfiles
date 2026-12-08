@@ -1,0 +1,8 @@
+#!/bin/bash
+
+# Outside Plasma, Chromium stops using KWallet and can no longer read the
+# logins saved there. Keep using it where it is installed.
+
+args=()
+[[ -x /usr/bin/ksecretd ]] && args=(--password-store=kwallet6)
+exec /usr/bin/helium "${args[@]}" "$@"
