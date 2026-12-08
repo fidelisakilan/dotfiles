@@ -30,6 +30,9 @@
           "id": "shell.network"
         },
         {
+          "id": "shell.battery"
+        },
+        {
           "id": "shell.clock",
           "format": "MM/dd/yyyy h:mm:ss AP"
         }

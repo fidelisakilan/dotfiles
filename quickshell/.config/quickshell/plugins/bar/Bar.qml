@@ -28,6 +28,7 @@ Item {
     "shell.bluetooth": bluetoothWidget,
     "shell.network": networkWidget,
     "shell.display": displayWidget,
+    "shell.battery": batteryWidget,
     "shell.clock": clockWidget
   })
   Component { id: menuWidget; MenuPlugin.BarWidget { } }
@@ -37,6 +38,7 @@ Item {
   Component { id: bluetoothWidget; BluetoothPanel.Panel { } }
   Component { id: networkWidget; NetworkPanel.Panel { } }
   Component { id: displayWidget; DisplayPanel.Panel { } }
+  Component { id: batteryWidget; Widgets.Battery { } }
   Component { id: clockWidget; ClockPanel.BarWidget { } }
   // Injected by the host shell every time shell.json is reloaded. Holds the
   // `bar:` subtree: position, background, layout. The host owns file IO;
