@@ -59,3 +59,7 @@ pomodoro () {
   fi
 }
 
+
+
+# Added by Antigravity CLI installer
+export PATH="/home/aya/.local/bin:$PATH"
