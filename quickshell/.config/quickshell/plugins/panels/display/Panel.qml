@@ -42,7 +42,7 @@ Panel {
   onNightlightOnChanged: if (!nightlightOn && cursorRow === 4) cursorRow = 3
 
   // Night temperature in K; lower is warmer. The range matches
-  // shell-toggle-nightlight. Each change restarts hyprsunset (a brief flicker),
+  // shell-toggle-nightlight. Each change goes to hyprsunset,
   // so it is applied on release, or once arrow-key presses settle.
   readonly property int minNightTemperature: 2500
   readonly property int maxNightTemperature: 5500
@@ -59,7 +59,7 @@ Panel {
   }
 
   // Shows the new value at once; applies it when changes stop for a moment,
-  // so scrolling the slider or holding an arrow key restarts hyprsunset once.
+  // so scrolling the slider or holding an arrow key updates hyprsunset once.
   function previewNightTemperature(kelvin) {
     if (!nightlightService || !nightlightOn) return
     nightTemperaturePreview = Math.max(minNightTemperature, Math.min(maxNightTemperature, Math.round(kelvin)))

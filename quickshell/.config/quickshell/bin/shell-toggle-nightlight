@@ -59,18 +59,30 @@ stop_hyprsunset() {
   pkill -9 -x hyprsunset
 }
 
-# Set the screen to a temperature: OFF_TEMP stops hyprsunset, which restores
-# the screen; anything else restarts it at that temperature. Not through
-# `hyprctl hyprsunset`: hyprsunset 0.4.0 refuses connections to its socket.
-apply_temp() {
+# Tell the running hyprsunset to show a temperature (OFF_TEMP: no tint).
+hyprsunset_ipc() {
+  local reply
   if [[ $1 == "$OFF_TEMP" ]]; then
-    stop_hyprsunset
-    return
+    reply=$(timeout 1 hyprctl hyprsunset identity 2>/dev/null)
+  else
+    reply=$(timeout 1 hyprctl hyprsunset temperature "$1" 2>/dev/null)
   fi
-  if pgrep -x hyprsunset >/dev/null && [[ $(cat "$APPLIED" 2>/dev/null) == "$1" ]]; then
-    return
+  [[ $reply == ok ]]
+}
+
+# Set the screen to a temperature. A running hyprsunset is told over its
+# socket, which changes it without a flash; it stays running while off. Only
+# when it is not running, or stops answering, is it (re)started.
+apply_temp() {
+  if pgrep -x hyprsunset >/dev/null; then
+    [[ $(cat "$APPLIED" 2>/dev/null) == "$1" ]] && return
+    if hyprsunset_ipc "$1"; then
+      echo "$1" >"$APPLIED"
+      return
+    fi
   fi
   stop_hyprsunset
+  [[ $1 == "$OFF_TEMP" ]] && return
   setsid uwsm-app -- hyprsunset -t "$1" >/dev/null 2>&1 &
   echo "$1" >"$APPLIED"
 }
@@ -127,7 +139,7 @@ set_temp() {
     start_schedule
   else
     echo "$target $(next_switch_epoch)" >"$OVERRIDE"
-    if [[ $target == "$OFF_TEMP" ]]; then stop_hyprsunset; else start_fixed "$target"; fi
+    if [[ $target == "$OFF_TEMP" ]]; then apply_temp "$OFF_TEMP"; else start_fixed "$target"; fi
   fi
 }
 
