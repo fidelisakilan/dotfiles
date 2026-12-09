@@ -1,9 +1,9 @@
 -- silver: MacBook Air M1, Fedora Asahi
 return {
     browser = "helium",
-    scale   = "1.666667",
+    scale   = "2",
     cm      = "srgb",
-    dpi     = 160,  -- 96 * scale, for XWayland apps
+    dpi     = 192,  -- 96 * scale, for XWayland apps
 
     setup = function ()
         hl.device({

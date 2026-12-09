@@ -1,9 +1,10 @@
 import QtQuick
 import Quickshell.Services.UPower
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 
-// Laptop battery charge, with a + while charging. Turns red when low; the
+// Laptop battery charge: green while plugged in, red when low on battery; the
 // tooltip has the time left. Hidden on machines without a battery.
 BarWidget {
   id: root
@@ -36,7 +37,8 @@ BarWidget {
     id: button
     anchors.fill: parent
     bar: root.bar
-    text: root.available ? "battery " + root.percent + "%" + (root.charging ? "+" : "") : ""
+    text: root.available ? root.percent + "%" : ""
+    foreground: UPower.onBattery ? (root.bar ? root.bar.barForeground : Commons.Color.foreground) : Commons.Color.success
     active: root.low
     tooltipText: root.tooltip()
   }
