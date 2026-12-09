@@ -1,6 +1,7 @@
 #!/bin/bash
 
-# Night light via wlsunset (gamma ramp, so the hardware cursor is tinted too).
+# Night light via hyprsunset (Hyprland's color transform; works on displays
+# without gamma tables, such as Apple Silicon panels).
 #
 #   shell-toggle-nightlight            toggle
 #   shell-toggle-nightlight on|off     force a state
@@ -49,23 +50,36 @@ next_switch_epoch() {
   date -d "$next" +%s
 }
 
-stop_wlsunset() {
-  pkill -x wlsunset || return 0
-  for _ in {1..20}; do pgrep -x wlsunset >/dev/null || return 0; sleep 0.05; done
-  pkill -9 -x wlsunset
+APPLIED="${XDG_RUNTIME_DIR:-/tmp}/shell-nightlight-applied"
+
+stop_hyprsunset() {
+  rm -f "$APPLIED"
+  pkill -x hyprsunset || return 0
+  for _ in {1..20}; do pgrep -x hyprsunset >/dev/null || return 0; sleep 0.05; done
+  pkill -9 -x hyprsunset
 }
 
-start_schedule() {
-  stop_wlsunset
-  setsid uwsm-app -- wlsunset -S "$DAY_START" -s "$NIGHT_START" -d 1 \
-    -T "$OFF_TEMP" -t "$ON_TEMP" >/dev/null 2>&1 &
+# Set the screen to a temperature: OFF_TEMP stops hyprsunset, which restores
+# the screen; anything else goes to the running hyprsunset, or starts one.
+apply_temp() {
+  if [[ $1 == "$OFF_TEMP" ]]; then
+    stop_hyprsunset
+    return
+  fi
+  if pgrep -x hyprsunset >/dev/null; then
+    [[ $(cat "$APPLIED" 2>/dev/null) == "$1" ]] && return
+    hyprctl hyprsunset temperature "$1" >/dev/null 2>&1
+  else
+    setsid uwsm-app -- hyprsunset -t "$1" >/dev/null 2>&1 &
+  fi
+  echo "$1" >"$APPLIED"
 }
 
-# wlsunset needs high > low, so pin a fixed temperature with a 1 K gap.
-start_fixed() {
-  stop_wlsunset
-  setsid uwsm-app -- wlsunset -T $(($1 + 1)) -t "$1" >/dev/null 2>&1 &
-}
+# hyprsunset has no schedule of its own: --sync, which the shell runs every
+# minute through --status, moves it across the switch times.
+start_schedule() { apply_temp "$(scheduled_temp)"; }
+
+start_fixed() { apply_temp "$1"; }
 
 read_override() {
   [[ -f $OVERRIDE ]] || return 1
@@ -80,7 +94,7 @@ sync_state() {
     start_schedule
     return
   fi
-  pgrep -x wlsunset >/dev/null || start_schedule
+  start_schedule
 }
 
 current_temp() {
@@ -113,7 +127,7 @@ set_temp() {
     start_schedule
   else
     echo "$target $(next_switch_epoch)" >"$OVERRIDE"
-    if [[ $target == "$OFF_TEMP" ]]; then stop_wlsunset; else start_fixed "$target"; fi
+    if [[ $target == "$OFF_TEMP" ]]; then stop_hyprsunset; else start_fixed "$target"; fi
   fi
 }
 

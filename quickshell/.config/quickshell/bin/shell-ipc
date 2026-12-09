@@ -36,7 +36,9 @@ fi
 
 (( $# >= 2 )) || fail "Usage: shell-ipc <target> <method> [args...]"
 # The shell is the config this script ships in: bin/ sits next to shell.qml.
-shell_dir=$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)
+# Not resolved past symlinks: qs knows the shell by the path it was started
+# from, which may be a link to the folder (a dotfiles checkout, say).
+shell_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 [[ -f $shell_dir/shell.qml ]] || fail "shell config not found: $shell_dir/shell.qml"
 
 # qs matches instances by display, and a caller from outside the session (an
@@ -78,7 +80,14 @@ if [[ -S $socket && $request != *$'\x1e'* && $request != *$'\x1f'* ]]; then
   # socat waits as long as the shell takes; the timeout alone bounds the call.
   # Its own errors land in the reply too, so a connection it could not make
   # is told apart from one that failed after the request went out.
-  reply=$(printf '%s\x1e' "$request" | timeout --kill-after=1s "${SHELL_IPC_TIMEOUT:-2s}" socat -t 86400 - "UNIX-CONNECT:$socket" 2>&1)
+  # Read up to the reply's record separator rather than to EOF: some
+  # Quickshell builds keep the connection open after answering.
+  coproc IPC { socat -t 86400 - "UNIX-CONNECT:$socket" 2>&1; }
+  printf '%s\x1e' "$request" >&"${IPC[1]}"
+  reply=""
+  IFS= read -r -d $'\x1e' -t "$(t=${SHELL_IPC_TIMEOUT:-2s}; echo "${t%s}")" reply <&"${IPC[0]}" && reply+=$'\x1e'
+  kill "$IPC_PID" 2>/dev/null
+  wait "$IPC_PID" 2>/dev/null
 
   # An answer counts only once its record separator arrived: a reply cut off
   # partway must not pass for the whole of it.

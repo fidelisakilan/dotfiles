@@ -13,14 +13,14 @@ install_fedora() {
   sudo dnf config-manager setopt "copr:copr.fedorainfracloud.org:sdegler:hyprland.includepkgs=satty"
   sudo dnf install --setopt=install_weak_deps=False \
     hyprland quickshell awww uwsm xdg-desktop-portal-hyprland xdg-desktop-portal-gtk \
-    xdg-terminal-exec grim slurp satty wl-clipboard wlsunset brightnessctl playerctl \
+    xdg-terminal-exec grim slurp satty wl-clipboard hyprsunset brightnessctl playerctl \
     btop nnn jq socat stow xrdb ddcutil libnotify gtk3 pulseaudio-utils uv ly
   uv tool install terminaltexteffects  # tte, for the screensaver
 }
 
 install_arch() {
   sudo pacman -S --needed hyprland quickshell awww uwsm xdg-desktop-portal-hyprland \
-    xdg-desktop-portal-gtk xdg-terminal-exec grim slurp satty wl-clipboard wlsunset \
+    xdg-desktop-portal-gtk xdg-terminal-exec grim slurp satty wl-clipboard hyprsunset \
     brightnessctl playerctl btop nnn jq socat stow xorg-xrdb ddcutil libnotify gtk3 \
     libpulse python-terminaltexteffects ttf-jetbrains-mono-nerd ly
 }

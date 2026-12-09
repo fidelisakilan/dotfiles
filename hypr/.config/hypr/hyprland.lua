@@ -56,7 +56,7 @@ hl.on("hyprland.start", function ()
   hl.exec_cmd("awww-daemon")  -- wallpaper; restores the last image, set by toggle-theme.sh
   hl.exec_cmd("echo Xft.dpi: " .. (host.dpi or 192) .. " | xrdb -merge")  -- DPI for XWayland apps (pairs with xwayland.force_zero_scaling)
   hl.exec_cmd("qs")  -- shell: bar, menu, notifications, OSD, lock, idle, polkit
-  hl.exec_cmd("shell-toggle-nightlight --sync")  -- night light: wlsunset on the 7:00/18:00 schedule in that script
+  hl.exec_cmd("shell-toggle-nightlight --sync")  -- night light: hyprsunset on the 7:00/18:00 schedule in that script
   hl.exec_cmd("systemctl --user start voxtype")  -- dictation daemon (no uwsm, so graphical-session.target never starts it)
 end)
 
