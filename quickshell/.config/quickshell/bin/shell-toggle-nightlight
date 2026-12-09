@@ -60,18 +60,18 @@ stop_hyprsunset() {
 }
 
 # Set the screen to a temperature: OFF_TEMP stops hyprsunset, which restores
-# the screen; anything else goes to the running hyprsunset, or starts one.
+# the screen; anything else restarts it at that temperature. Not through
+# `hyprctl hyprsunset`: hyprsunset 0.4.0 refuses connections to its socket.
 apply_temp() {
   if [[ $1 == "$OFF_TEMP" ]]; then
     stop_hyprsunset
     return
   fi
-  if pgrep -x hyprsunset >/dev/null; then
-    [[ $(cat "$APPLIED" 2>/dev/null) == "$1" ]] && return
-    hyprctl hyprsunset temperature "$1" >/dev/null 2>&1
-  else
-    setsid uwsm-app -- hyprsunset -t "$1" >/dev/null 2>&1 &
+  if pgrep -x hyprsunset >/dev/null && [[ $(cat "$APPLIED" 2>/dev/null) == "$1" ]]; then
+    return
   fi
+  stop_hyprsunset
+  setsid uwsm-app -- hyprsunset -t "$1" >/dev/null 2>&1 &
   echo "$1" >"$APPLIED"
 }
 

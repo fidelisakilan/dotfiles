@@ -13,6 +13,9 @@ return {
         })
         hl.config({
             input = {
+                -- Windows-style modifiers: left Cmd = Alt, left Option = Super,
+                -- right Cmd = Alt, right Option = Ctrl, Caps Lock = Escape
+                kb_options = "altwin:swap_alt_win,ctrl:ralt_rctrl,caps:escape",
                 touchpad = {
                     natural_scroll       = true,
                     scroll_factor        = 0.1,
