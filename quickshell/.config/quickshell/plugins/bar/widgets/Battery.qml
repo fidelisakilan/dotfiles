@@ -5,7 +5,8 @@ import qs.Commons as Commons
 import qs.Ui
 
 // Laptop battery charge: green while plugged in, red when low on battery; the
-// tooltip has the time left. Hidden on machines without a battery.
+// tooltip has the time left. Hidden on machines without a battery, and when
+// plugged in at 100%.
 BarWidget {
   id: root
   moduleName: "shell.battery"
@@ -15,6 +16,7 @@ BarWidget {
   readonly property int percent: available ? Math.round(battery.percentage * 100) : 0
   readonly property bool charging: available && battery.state === UPowerDeviceState.Charging
   readonly property bool low: available && UPower.onBattery && percent <= setting("low", 15)
+  readonly property bool full: available && !UPower.onBattery && percent >= 100
 
   function duration(seconds) {
     var minutes = Math.round(seconds / 60)
@@ -29,7 +31,7 @@ BarWidget {
     return battery.timeToEmpty > 0 ? I18n.t("battery.remaining").arg(duration(battery.timeToEmpty)) : I18n.t("battery.onBattery")
   }
 
-  visible: available
+  visible: available && !full
   implicitWidth: button.implicitWidth
   implicitHeight: button.implicitHeight
 
