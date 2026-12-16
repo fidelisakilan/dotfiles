@@ -1,6 +1,7 @@
 -- silver: MacBook Air M1, Fedora Asahi
 return {
     browser = "helium",
+    files   = "ghostty --class=local.nnn -e env NNN_PLUG='y:clippath;Y:clipfile' nnn",
     scale   = "2",
     cm      = "srgb",
     dpi     = 192,  -- 96 * scale, for XWayland apps
@@ -13,7 +14,12 @@ return {
         })
         hl.config({
             input = {
-                kb_options = "caps:escape",  -- Caps Lock = Escape
+                -- Caps Lock = Escape; Windows-style modifiers:
+                -- Option = Super, Command = Alt, right Option = Ctrl
+                kb_options = "caps:escape,altwin:swap_alt_win,ctrl:ralt_rctrl",
+                -- Key repeat: defaults are 25/s after 600 ms
+                repeat_rate  = 50,
+                repeat_delay = 250,
                 touchpad = {
                     natural_scroll       = true,
                     scroll_factor        = 0.1,

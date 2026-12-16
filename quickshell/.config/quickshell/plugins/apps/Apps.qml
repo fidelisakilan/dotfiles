@@ -1,7 +1,7 @@
 import QtQuick
 import qs.Commons
 
-// Hosts the app grid: every app on one grid, toggled over IPC (Super+Space).
+// Hosts the app list: every app in one list, toggled over IPC (Super+Space).
 Item {
   id: root
 

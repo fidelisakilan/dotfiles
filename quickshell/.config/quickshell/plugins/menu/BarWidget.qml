@@ -16,7 +16,7 @@ BarWidget {
     onPressed: function(button) {
       if (!root.bar) return
       if (button === Qt.RightButton) root.bar.run("xdg-terminal-exec")
-      else if (button === Qt.MiddleButton) root.bar.run("shell-menu toggle system")
+      else if (button === Qt.MiddleButton) root.bar.run("shell-ipc shell.power toggle")
       else root.bar.run("shell-ipc shell.apps toggle")
     }
   }

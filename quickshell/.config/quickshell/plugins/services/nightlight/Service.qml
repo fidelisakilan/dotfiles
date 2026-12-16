@@ -9,7 +9,7 @@ Item {
   // Injected by shell-ipc (the first-party service loader).
   property var shell: null
 
-  // Keep in sync with bin/shell-toggle-nightlight, which runs wlsunset and
+  // Keep in sync with bin/shell-toggle-nightlight, which runs hyprsunset and
   // owns the schedule; the shell only asks it to switch and reads its status.
   // The night temperature is the user's choice (display panel slider); the
   // script saves it and reports it in --status. 4000 until the first read.
@@ -38,8 +38,7 @@ Item {
     setNightlight(!enabled)
   }
 
-  // Restarts wlsunset when night light is on, so the panel only calls this
-  // once a drag settles.
+  // Saves the temperature, and applies it when night light is on.
   function setNightTemperature(temp) {
     root.nightTemperature = temp
     if (nightTemperatureProcess.running) {
@@ -115,9 +114,8 @@ Item {
 
   Component.onCompleted: refresh()
 
-  // wlsunset switches on its own schedule, and a toggle only lasts until the
-  // next switch time; polling --status keeps the indicator in step and lets
-  // the script hand an expired toggle back to the schedule.
+  // Polling --status is what switches night light at the scheduled times and
+  // ends an expired toggle; it also keeps the indicator in step.
   Timer {
     interval: 60000
     running: true

@@ -5,7 +5,8 @@ import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
 
-// Every app on one grid. Type to narrow it, arrows to move, Enter to launch.
+// Every app in one list. Type to narrow it, Up/Down or Ctrl+P/Ctrl+N to move,
+// Enter to launch.
 Item {
   id: root
 
@@ -20,39 +21,33 @@ Item {
   property string filterText: ""
   property int selectedIndex: 0
   property var apps: []
+  // Last pointer position over the list, in screen coordinates.
+  property var lastPointer: null
 
-  readonly property int iconSize: Math.round(56 * Style.fontScale)
-  readonly property int labelHeight: Math.ceil(labelMetrics.height) * 2
+  readonly property int iconSize: Math.round(36 * Style.fontScale)
   readonly property int cellGutter: Style.spacing.sm
-  readonly property int cellPadding: Style.spacing.lg
-  readonly property int cellWidth: Math.round(iconSize * 2.2)
-  readonly property int cellHeight: cellPadding * 2 + iconSize + Style.spacing.md + labelHeight
-  readonly property int maxColumns: 7
-  readonly property int visibleRows: 4
+  readonly property int rowHeight: iconSize + Style.spacing.sm * 2
+  readonly property int visibleRows: 10
   readonly property int borderWidth: Math.max(1, Style.space(2))
   readonly property int contentMargin: Style.spacing.panelPadding
   readonly property int inset: contentMargin + borderWidth
-  readonly property int headerHeight: Math.max(Style.space(36), Style.font.heading + Style.spacing.controlPaddingY * 2)
-  readonly property int headerSpacing: Style.spacing.xl
   readonly property int screenMargin: Style.space(40)
 
-  // The card fits whole columns, and the grid sits centered in it so any
-  // leftover width splits evenly on both sides.
-  readonly property int cardWidth: Math.min(panel.width - screenMargin * 2, maxColumns * cellWidth + inset * 2)
-  readonly property int columns: Math.max(1, Math.floor((cardWidth - inset * 2) / cellWidth))
-  readonly property int gridWidth: columns * cellWidth
-  readonly property int cardHeight: Math.min(panel.height - screenMargin * 2, inset * 2 + headerHeight + headerSpacing + visibleRows * cellHeight)
+  readonly property int cardWidth: Math.min(panel.width - screenMargin * 2, Style.space(560))
+  readonly property int listWidth: cardWidth - inset * 2
+  readonly property int cardHeight: Math.min(panel.height - screenMargin * 2, inset * 2 + visibleRows * rowHeight)
 
   function open() {
     root.selectedIndex = 0
+    root.lastPointer = null
     if (root.appLibrary) root.appLibrary.refreshIcons()
-    // The cells from last time are reused when nothing changed, so the grid
+    // The cells from last time are reused when nothing changed, so the list
     // opens with its icons already drawn.
     if (root.appsStale || root.filterText !== "" || root.apps.length === 0) {
       root.filterText = ""
       root.rebuild()
     } else {
-      grid.positionViewAtBeginning()
+      list.positionViewAtBeginning()
     }
     root.opened = true
     Qt.callLater(function() { keyCatcher.forceActiveFocus() })
@@ -98,7 +93,7 @@ Item {
     var rows = root.appLibrary ? root.appLibrary.sortedEntries(root.filterText) : []
     root.apps = rows.map(function(row) { return row.entry })
     root.selectedIndex = Math.max(0, Math.min(root.selectedIndex, root.apps.length - 1))
-    grid.positionViewAtBeginning()
+    list.positionViewAtBeginning()
   }
 
   function setFilter(text) {
@@ -110,7 +105,11 @@ Item {
   function select(delta) {
     if (root.apps.length === 0) return
     root.selectedIndex = Math.max(0, Math.min(root.apps.length - 1, root.selectedIndex + delta))
-    grid.positionViewAtIndex(root.selectedIndex, GridView.Contain)
+    // Scroll only as far as needed to keep the selected row in view.
+    var top = root.selectedIndex * root.rowHeight
+    if (top < list.contentY) list.contentY = top
+    else if (top + root.rowHeight > list.contentY + list.height)
+      list.contentY = top + root.rowHeight - list.height
   }
 
   function launch(index) {
@@ -120,13 +119,7 @@ Item {
     root.appLibrary.launch(entry.id, root.appLibrary.entryName(entry))
   }
 
-  FontMetrics {
-    id: labelMetrics
-    font.family: Style.font.menuFamily
-    font.pixelSize: Style.font.body
-  }
-
-  // Apps installed or removed while the grid is closed are picked up when it
+  // Apps installed or removed while the list is closed are picked up when it
   // next opens.
   property bool appsStale: false
 
@@ -210,14 +203,12 @@ Item {
             else root.close()
           } else if (Util.editsFilter(event, root.filterText)) {
             root.setFilter(Util.editedFilter(event, root.filterText))
-          } else if (Util.readingKey(event) === Qt.Key_Left) {
+          } else if (event.key === Qt.Key_Up
+                     || (event.key === Qt.Key_P && event.modifiers === Qt.ControlModifier)) {
             root.select(-1)
-          } else if (Util.readingKey(event) === Qt.Key_Right) {
+          } else if (event.key === Qt.Key_Down
+                     || (event.key === Qt.Key_N && event.modifiers === Qt.ControlModifier)) {
             root.select(1)
-          } else if (event.key === Qt.Key_Up) {
-            root.select(-root.columns)
-          } else if (event.key === Qt.Key_Down) {
-            root.select(root.columns)
           } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
             root.launch(root.selectedIndex)
           } else if (event.text && event.text.length === 1 && event.text.charCodeAt(0) >= 32 && event.text.charCodeAt(0) !== 127) {
@@ -229,101 +220,66 @@ Item {
         }
       }
 
-      Column {
-        width: root.gridWidth
+      // No visible search bar: typing still filters the list.
+      Item {
+        width: root.listWidth
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
         anchors.bottom: parent.bottom
         anchors.topMargin: card.contentTopInset
         anchors.bottomMargin: card.contentBottomInset
-        spacing: root.headerSpacing
-
-        Rectangle {
-          x: root.cellGutter
-          width: parent.width - root.cellGutter * 2
-          height: root.headerHeight
-          radius: Style.cornerRadius
-          color: Util.alpha(Commons.Color.menu.text, 0.06)
-
-          Text {
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.leftMargin: Style.spacing.controlPaddingX
-            anchors.rightMargin: Style.spacing.controlPaddingX
-            anchors.verticalCenter: parent.verticalCenter
-            textFormat: Text.PlainText
-            text: root.filterText || Commons.I18n.t("dock.searchApps")
-            color: Commons.Color.menu.text
-            opacity: root.filterText ? 1 : 0.58
-            font.family: Style.font.menuFamily
-            font.pixelSize: Style.font.heading
-            elide: Text.ElideRight
-          }
-        }
 
         Item {
           width: parent.width
-          height: parent.height - root.headerHeight - parent.spacing
+          height: parent.height
 
-          GridView {
-            id: grid
+          ListView {
+            id: list
             anchors.fill: parent
             model: root.apps
             clip: true
-            cellWidth: root.cellWidth
-            cellHeight: root.cellHeight
             boundsBehavior: Flickable.StopAtBounds
 
-            delegate: Item {
+            delegate: Rectangle {
               id: cell
 
               required property int index
               required property var modelData
               readonly property bool selected: index === root.selectedIndex
 
-              width: root.cellWidth
-              height: root.cellHeight
+              width: ListView.view.width
+              height: root.rowHeight
+              radius: Style.cornerRadius
+              color: cell.selected ? Commons.Color.menu.selectedBackground : "transparent"
 
               Image {
                 id: icon
-                anchors.horizontalCenter: parent.horizontalCenter
-                y: root.cellPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Style.spacing.controlPaddingX
+                anchors.verticalCenter: parent.verticalCenter
                 width: root.iconSize
                 height: root.iconSize
                 sourceSize: Qt.size(root.iconSize * 2, root.iconSize * 2)
                 source: root.appLibrary ? root.appLibrary.iconSource(cell.modelData.icon) : ""
                 fillMode: Image.PreserveAspectFit
-                // Loaded with the cell, from Qt's image cache after the first
-                // open, so icons do not pop in after the grid has appeared.
+                // Loaded with the row, from Qt's image cache after the first
+                // open, so icons do not pop in after the list has appeared.
                 asynchronous: false
                 smooth: true
                 mipmap: true
               }
 
-              // The selection marks the app's name, not the whole cell.
-              Rectangle {
-                anchors.centerIn: label
-                width: Math.min(cell.width - root.cellGutter * 2, label.contentWidth + Style.spacing.md * 2)
-                height: label.contentHeight + Style.spacing.xs * 2
-                radius: Style.cornerRadius
-                color: cell.selected ? Commons.Color.menu.selectedBackground : "transparent"
-              }
-
               Text {
-                id: label
-                anchors.top: icon.bottom
-                anchors.topMargin: Style.spacing.md
-                anchors.horizontalCenter: parent.horizontalCenter
-                width: parent.width - (root.cellGutter + Style.spacing.md) * 2
+                anchors.left: icon.right
+                anchors.leftMargin: Style.spacing.md
+                anchors.right: parent.right
+                anchors.rightMargin: Style.spacing.controlPaddingX
+                anchors.verticalCenter: parent.verticalCenter
                 textFormat: Text.PlainText
                 text: root.appLibrary ? root.appLibrary.entryName(cell.modelData) : ""
                 color: cell.selected ? Commons.Color.menu.selectedText : Commons.Color.menu.text
                 font.family: Style.font.menuFamily
-                font.pixelSize: Style.font.body
-                horizontalAlignment: Text.AlignHCenter
-                verticalAlignment: Text.AlignTop
-                wrapMode: Text.Wrap
-                maximumLineCount: 2
+                font.pixelSize: Style.font.heading
                 elide: Text.ElideRight
               }
 
@@ -331,7 +287,17 @@ Item {
                 anchors.fill: parent
                 hoverEnabled: true
                 acceptedButtons: Qt.LeftButton | Qt.RightButton
-                onContainsMouseChanged: if (containsMouse) root.selectedIndex = cell.index
+                // Only a real pointer move selects. Qt also sends hover
+                // events when rows scroll under a still pointer; those keep
+                // the same screen position and must not steal the keyboard
+                // selection.
+                onPositionChanged: function(mouse) {
+                  var g = cell.mapToGlobal(mouse.x, mouse.y)
+                  var last = root.lastPointer
+                  root.lastPointer = g
+                  if (!last || (Math.abs(g.x - last.x) < 1 && Math.abs(g.y - last.y) < 1)) return
+                  root.selectedIndex = cell.index
+                }
                 onClicked: function(event) {
                   if (event.button === Qt.RightButton) {
                     root.openMenu(cell.modelData, cell.mapToItem(panel.contentItem, event.x, event.y))
@@ -343,20 +309,10 @@ Item {
               }
             }
           }
-
-          Text {
-            anchors.centerIn: parent
-            visible: root.apps.length === 0
-            textFormat: Text.PlainText
-            text: Commons.I18n.t("dock.noAppsMatch").arg(root.filterText)
-            color: Commons.Color.menu.text
-            opacity: 0.7
-            font.family: Style.font.menuFamily
-            font.pixelSize: Style.font.title
-          }
         }
       }
     }
+
     // Right-click on an app: open it or uninstall it.
     BorderSurface {
       id: menu

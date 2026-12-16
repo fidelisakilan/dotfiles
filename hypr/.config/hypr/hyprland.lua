@@ -1,5 +1,5 @@
 -- Per-machine settings: hosts/<hostname>.lua returns a table that overrides the
--- defaults below (browser, scale, cm, dpi) and may have a setup() run at the end.
+-- defaults below (browser, files, scale, cm, dpi) and may have a setup() run at the end.
 local host = {}
 do
   local f = io.open("/proc/sys/kernel/hostname")
@@ -26,6 +26,7 @@ hl.monitor({
 -- Set programs that you use
 local terminal = "ghostty"
 local browser = host.browser or "helium-browser"
+local files = host.files or "nautilus --new-window"
 
 -- The Quickshell shell (bar, menu, notifications, OSD, lock, idle, polkit)
 -- lives in ~/.config/quickshell; its shell-* commands go first on PATH.
@@ -57,7 +58,7 @@ hl.on("hyprland.start", function ()
   hl.exec_cmd("echo Xft.dpi: " .. (host.dpi or 192) .. " | xrdb -merge")  -- DPI for XWayland apps (pairs with xwayland.force_zero_scaling)
   hl.exec_cmd("qs")  -- shell: bar, menu, notifications, OSD, lock, idle, polkit
   hl.exec_cmd("shell-toggle-nightlight --sync")  -- night light: hyprsunset on the 7:00/18:00 schedule in that script
-  hl.exec_cmd("systemctl --user start voxtype")  -- dictation daemon (no uwsm, so graphical-session.target never starts it)
+  hl.exec_cmd("handy --start-hidden")  -- dictation app
 end)
 
 -- satty editor floats like a dialog
@@ -71,6 +72,15 @@ hl.window_rule({
 hl.window_rule({
     name   = "float-nnn",
     match  = { class = "^local\\.nnn$" },
+    float  = true,
+    size   = "800 600",
+    center = true,
+})
+
+-- GNOME Files (Nautilus) opens floating and centered
+hl.window_rule({
+    name   = "float-nautilus",
+    match  = { class = "^org\\.gnome\\.Nautilus$" },
     float  = true,
     size   = "800 600",
     center = true,
@@ -222,20 +232,20 @@ hl.animation({ leaf = "specialWorkspace", enabled = true,  speed = 3,    bezier 
 
 -- Ref https://wiki.hypr.land/Configuring/Basics/Workspace-Rules/
 -- "Smart gaps" / "No gaps when only"
--- hl.workspace_rule({ workspace = "w[tv1]", gaps_out = 0, gaps_in = 0 })
--- hl.workspace_rule({ workspace = "f[1]",   gaps_out = 0, gaps_in = 0 })
--- hl.window_rule({
---     name  = "no-gaps-wtv1",
---     match = { float = false, workspace = "w[tv1]" },
---     border_size = 0,
---     rounding    = 0,
--- })
--- hl.window_rule({
---     name  = "no-gaps-f1",
---     match = { float = false, workspace = "f[1]" },
---     border_size = 0,
---     rounding    = 0,
--- })
+hl.workspace_rule({ workspace = "w[tv1]", gaps_out = 0, gaps_in = 0 })
+hl.workspace_rule({ workspace = "f[1]",   gaps_out = 0, gaps_in = 0 })
+hl.window_rule({
+    name  = "no-gaps-wtv1",
+    match = { float = false, workspace = "w[tv1]" },
+    border_size = 0,
+    rounding    = 0,
+})
+hl.window_rule({
+    name  = "no-gaps-f1",
+    match = { float = false, workspace = "f[1]" },
+    border_size = 0,
+    rounding    = 0,
+})
 
 -- See https://wiki.hypr.land/Configuring/Layouts/Dwindle-Layout/ for more
 hl.config({
@@ -283,6 +293,13 @@ hl.config({
         disable_hyprland_logo   = false, -- If true disables the random hyprland logo / anime girl background. :(
         -- Lets a restarted shell take over a lock its old instance left behind
         allow_session_lock_restore = true,
+    },
+})
+
+hl.config({
+    cursor = {
+        inactive_timeout = 3, -- Hide the cursor after 3 s without mouse movement
+        hide_on_key_press = true, -- Hide the cursor while typing
     },
 })
 
@@ -335,7 +352,7 @@ hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd(terminal))
 hl.bind(mainMod .. " + SHIFT + Return", hl.dsp.exec_cmd(browser))
 hl.bind(mainMod .. " + ALT + Return", hl.dsp.exec_cmd(terminal .. " --class=local.floatterm"))
 hl.bind(mainMod .. " + SHIFT + B", hl.dsp.exec_cmd(browser))
-hl.bind(mainMod .. " + SHIFT + F", hl.dsp.exec_cmd(terminal .. " --class=local.nnn -e env NNN_PLUG='y:clippath;Y:clipfile' nnn"))
+hl.bind(mainMod .. " + SHIFT + F", hl.dsp.exec_cmd(files))
 local closeWindowBind = hl.bind(mainMod .. " + W", hl.dsp.window.close())
 -- closeWindowBind:set_enabled(false)
 -- hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"))
@@ -346,8 +363,8 @@ hl.bind("CTRL + " .. mainMod .. " + comma", hl.dsp.exec_cmd("shell-toggle-notifi
 
 -- Shell: notifications, menu, panels
 hl.bind(mainMod .. " + comma",               shell("ipc.notifications.dismissOne"))
-hl.bind(mainMod .. " + ESCAPE",              shell("menu.system"))
-hl.bind("XF86PowerOff",                      shell("menu.system"), { locked = true })
+hl.bind(mainMod .. " + ESCAPE",              hl.dsp.exec_cmd("shell-ipc shell.power toggle"))  -- power menu
+hl.bind("XF86PowerOff",                      hl.dsp.exec_cmd("shell-ipc shell.power toggle"), { locked = true })
 hl.bind("CTRL + " .. mainMod .. " + S",      shell("panel.shell.audio"))
 hl.bind("CTRL + " .. mainMod .. " + B",      shell("panel.shell.bluetooth"))
 hl.bind("CTRL + " .. mainMod .. " + W",      shell("panel.shell.network"))
@@ -363,18 +380,39 @@ hl.bind("Print",           hl.dsp.exec_cmd("~/.config/hypr/scripts/screenshot.sh
 hl.bind("SHIFT + Print",   hl.dsp.exec_cmd("~/.config/hypr/scripts/screenshot.sh clip"))
 hl.bind("CTRL + Print",    hl.dsp.exec_cmd("~/.config/hypr/scripts/screenshot.sh output"))
 
--- Dictation (voxtype): hold F9 to talk, release to type the text
-hl.bind("F9", hl.dsp.exec_cmd("voxtype record start"))
-hl.bind("F9", hl.dsp.exec_cmd("voxtype record stop"), { release = true })
+-- Dictation (Handy): hold F9 to talk and release to paste, or tap F9 to start and tap again to stop.
+-- Handy only has a toggle command, so the binds time the key: released within 300 ms = tap.
+local dictation = { locked = false, stopping = false, held = false, press = 0 }
+local function toggleDictation() hl.exec_cmd("handy --toggle-transcription") end
+hl.bind("F9", function ()
+  toggleDictation()
+  dictation.stopping = dictation.locked  -- this press ends a tapped recording, so its release does nothing
+  dictation.locked = false
+  dictation.held = false
+  dictation.press = dictation.press + 1
+  local press = dictation.press
+  hl.timer(function ()
+    if press == dictation.press then dictation.held = true end
+  end, { timeout = 300, type = "oneshot" })
+end)
+hl.bind("F9", function ()
+  if dictation.stopping then
+    dictation.stopping = false
+  elseif dictation.held then
+    toggleDictation()
+  else
+    dictation.locked = true
+  end
+end, { release = true })
 
 hl.bind("CTRL + " .. mainMod .. " + A", hl.dsp.exec_cmd(terminal .. " -e ~/.local/bin/claude"))
--- Toggle floating; a window that becomes floating gets 800x600, centered.
+-- Toggle floating; a window that becomes floating gets 1200x800, centered.
 -- Re-focus it, since the cursor may now be over another window (follow_mouse).
 hl.bind(mainMod .. " + T", function ()
     hl.dispatch(hl.dsp.window.float({ action = "toggle" }))
     local w = hl.get_active_window()
     if w and w.floating then
-        hl.dispatch(hl.dsp.window.resize({ x = 800, y = 600 }))
+        hl.dispatch(hl.dsp.window.resize({ x = 1200, y = 800 }))
         hl.dispatch(hl.dsp.window.center())
         hl.dispatch(hl.dsp.focus({ window = "address:" .. w.address }))
     end

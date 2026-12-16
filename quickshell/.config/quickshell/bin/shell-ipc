@@ -29,7 +29,6 @@ Examples:
   shell-ipc shell ping
   shell-ipc -q shell.clock refresh
   shell-ipc shell toggle shell.audio
-  shell-ipc shell toggle shell.menu '{"menu":"system"}'
 USAGE
   exit 0
 fi

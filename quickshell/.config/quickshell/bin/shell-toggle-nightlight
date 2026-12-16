@@ -28,6 +28,14 @@ NIGHT_START=18:00
 
 OVERRIDE="${XDG_RUNTIME_DIR:-/tmp}/shell-nightlight-override"
 
+# Take turns, so two callers never start hyprsunset at the same time.
+exec 9>"${XDG_RUNTIME_DIR:-/tmp}/shell-nightlight.lock"
+flock 9
+
+# Missing inside tmux; hyprctl and hyprsunset both need it.
+[[ $HYPRLAND_INSTANCE_SIGNATURE ]] ||
+  export HYPRLAND_INSTANCE_SIGNATURE=$(ls -t "$XDG_RUNTIME_DIR/hypr" 2>/dev/null | head -n1)
+
 minutes() { local h=${1%:*} m=${1#*:}; echo $((10#$h * 60 + 10#$m)); }
 
 scheduled_temp() {
@@ -83,7 +91,7 @@ apply_temp() {
   fi
   stop_hyprsunset
   [[ $1 == "$OFF_TEMP" ]] && return
-  setsid uwsm-app -- hyprsunset -t "$1" >/dev/null 2>&1 &
+  setsid uwsm-app -- hyprsunset -t "$1" </dev/null >/dev/null 2>&1 9>&- &
   echo "$1" >"$APPLIED"
 }
 
@@ -168,4 +176,5 @@ case ${1:-toggle} in
     ;;
 esac
 
+exec 9>&-  # the refresh runs --status, which needs the lock
 shell-ipc -q nightlight refresh

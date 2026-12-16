@@ -10,10 +10,10 @@ import "plugins/bar"
 import "services"
 import "plugins/apps" as AppsPlugin
 import "plugins/lock" as LockPlugin
-import "plugins/menu" as MenuPlugin
 import "plugins/notifications" as NotificationsPlugin
 import "plugins/osd" as OsdPlugin
 import "plugins/polkit" as PolkitPlugin
+import "plugins/power" as PowerPlugin
 import "plugins/services/idle" as IdlePlugin
 import "plugins/services/media" as MediaPlugin
 import "plugins/services/nightlight" as NightlightPlugin
@@ -154,6 +154,7 @@ ShellRoot {
     visible: false
 
     AppsPlugin.Apps { id: appsService; shell: shell }
+    PowerPlugin.Power { id: powerService; shell: shell }
     NotificationsPlugin.Service { id: notificationsService; shell: shell }
     IdlePlugin.Service { id: idleService; shell: shell }
     MediaPlugin.Service { id: mediaService; shell: shell }
@@ -165,6 +166,7 @@ ShellRoot {
 
   readonly property var services: ({
     "shell.apps": appsService,
+    "shell.power": powerService,
     "shell.notifications": notificationsService,
     "shell.idle": idleService,
     "shell.media": mediaService,
@@ -181,13 +183,12 @@ ShellRoot {
 
   // ---------------------------------------------------------------- panels
   //
-  // The menu and the OSD open with a JSON payload. Every other id names a
+  // The OSD opens with a JSON payload. Every other id names a
   // bar widget, whose panel the bar opens.
 
-  MenuPlugin.Menu { id: menuPanel; shell: shell }
   OsdPlugin.Osd { id: osdPanel }
 
-  readonly property var panels: ({ "shell.menu": menuPanel, "shell.osd": osdPanel })
+  readonly property var panels: ({ "shell.osd": osdPanel })
 
   function isBarWidgetPanel(id) {
     return !panels[id] && !!shell.bar && !!shell.bar.widgetComponents[id]
@@ -253,7 +254,7 @@ ShellRoot {
 
   // ------------------------------------------------------ global shortcuts
   //
-  // Bindings that open a menu route or panel, or step the volume, dispatch
+  // Bindings that open a panel, or step the volume, dispatch
   // these through Hyprland, so a keypress reaches the shell without spawning
   // an IPC client or script. The list is shared with default/hypr/helpers.lua, which binds a
   // route or panel missing from it through the command instead.
@@ -263,7 +264,7 @@ ShellRoot {
     var lines = String(raw || "").split("\n")
     for (var i = 0; i < lines.length; i++) {
       var match = /^([A-Za-z]+)\s+(\S+)\s*$/.exec(lines[i])
-      if (match && ["menu", "panel", "audio", "brightness", "ipc"].indexOf(match[1]) !== -1)
+      if (match && ["panel", "audio", "brightness", "ipc"].indexOf(match[1]) !== -1)
         entries.push({ kind: match[1], target: match[2], name: match[1] + "." + match[2] })
     }
     return entries
@@ -273,9 +274,7 @@ ShellRoot {
   readonly property var ipcShortcutServices: ({ media: "shell.media", notifications: "shell.notifications" })
 
   function runShortcut(entry) {
-    if (entry.kind === "menu") {
-      shell.toggle("shell.menu", JSON.stringify({ menu: entry.target }))
-    } else if (entry.kind === "ipc") {
+    if (entry.kind === "ipc") {
       // "media.next" runs the media service's own IPC handler for next.
       var dot = entry.target.indexOf(".")
       var target = entry.target.slice(0, dot)
