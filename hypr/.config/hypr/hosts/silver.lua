@@ -30,11 +30,5 @@ return {
 
         -- Closing the lid suspends (logind); lock first
         hl.bind("switch:on:Apple SMC power/lid events", hl.dsp.exec_cmd("shell-system-lock"), { locked = true })
-
-        -- No Print key: Ctrl+Super+3 whole screen, 4 region, 5 region to clipboard
-        local shot = "~/.config/hypr/scripts/screenshot.sh"
-        hl.bind("CTRL + SUPER + 3", hl.dsp.exec_cmd(shot .. " output"))
-        hl.bind("CTRL + SUPER + 4", hl.dsp.exec_cmd(shot))
-        hl.bind("CTRL + SUPER + 5", hl.dsp.exec_cmd(shot .. " clip"))
     end,
 }

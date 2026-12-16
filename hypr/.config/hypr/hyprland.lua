@@ -376,9 +376,14 @@ hl.bind("CTRL + " .. mainMod .. " + I",     hl.dsp.exec_cmd("shell-toggle-idle")
 hl.bind("CTRL + " .. mainMod .. " + L", hl.dsp.exec_cmd("shell-system-lock"))
 
 -- Screenshots (grim + slurp + satty)
-hl.bind("Print",           hl.dsp.exec_cmd("~/.config/hypr/scripts/screenshot.sh"))
-hl.bind("SHIFT + Print",   hl.dsp.exec_cmd("~/.config/hypr/scripts/screenshot.sh clip"))
-hl.bind("CTRL + Print",    hl.dsp.exec_cmd("~/.config/hypr/scripts/screenshot.sh output"))
+local shot = "~/.config/hypr/scripts/screenshot.sh"
+hl.bind("Print",           hl.dsp.exec_cmd(shot))
+hl.bind("SHIFT + Print",   hl.dsp.exec_cmd(shot .. " clip"))
+hl.bind("CTRL + Print",    hl.dsp.exec_cmd(shot .. " output"))
+-- For keyboards without Print: 3 whole screen, 4 region, 5 region to clipboard
+hl.bind("CTRL + " .. mainMod .. " + 3", hl.dsp.exec_cmd(shot .. " output"))
+hl.bind("CTRL + " .. mainMod .. " + 4", hl.dsp.exec_cmd(shot))
+hl.bind("CTRL + " .. mainMod .. " + 5", hl.dsp.exec_cmd(shot .. " clip"))
 
 -- Dictation (Handy): hold F9 to talk and release to paste, or tap F9 to start and tap again to stop.
 -- Handy only has a toggle command, so the binds time the key: released within 300 ms = tap.
