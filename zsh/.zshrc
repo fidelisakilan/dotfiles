@@ -63,3 +63,5 @@ pomodoro () {
 
 # Added by Antigravity CLI installer
 export PATH="/home/aya/.local/bin:$PATH"
+
+export NNN_PLUG='y:clippath;Y:clipfile'
