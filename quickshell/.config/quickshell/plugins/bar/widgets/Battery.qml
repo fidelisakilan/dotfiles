@@ -37,7 +37,7 @@ BarWidget {
     id: button
     anchors.fill: parent
     bar: root.bar
-    text: root.available ? root.percent + "%" : ""
+    text: root.available ? String(root.percent) : ""
     foreground: UPower.onBattery ? (root.bar ? root.bar.barForeground : Commons.Color.foreground) : Commons.Color.success
     active: root.low
     tooltipText: root.tooltip()

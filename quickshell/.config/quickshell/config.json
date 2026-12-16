@@ -2,7 +2,11 @@
   "bar": {
     "background": "opaque",
     "layout": {
-      "center": [],
+      "center": [
+        {
+          "id": "shell.battery"
+        }
+      ],
       "centerBegin": [],
       "centerEnd": [],
       "left": [
@@ -28,9 +32,6 @@
         },
         {
           "id": "shell.network"
-        },
-        {
-          "id": "shell.battery"
         },
         {
           "id": "shell.clock",
