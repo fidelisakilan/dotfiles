@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell.Io
+import qs.Commons
 import qs.Ui
 
 BarWidget {
@@ -16,12 +17,26 @@ BarWidget {
     printErrors: false
   }
 
+  Component {
+    id: fedoraLogo
+    Image {
+      // From the fedora-logos package.
+      source: "file:///usr/share/pixmaps/fedora-logo-sprite.svg"
+      sourceSize: Qt.size(64, 64)
+      fillMode: Image.PreserveAspectFit
+      mipmap: true
+      width: Style.bar.iconCanvas
+      height: Style.bar.iconCanvas
+    }
+  }
+
   BarIconButton {
     id: button
     anchors.fill: parent
     bar: root.bar
     // Per machine: Fedora logo on silver, Arch logo elsewhere.
-    text: hostname.text().trim() === "silver" ? "\uf30a" : "\uf303"
+    text: "\uf303"
+    iconComponent: hostname.text().trim() === "silver" ? fedoraLogo : null
     onPressed: function(button) {
       if (!root.bar) return
       if (button === Qt.RightButton) root.bar.run("xdg-terminal-exec")
