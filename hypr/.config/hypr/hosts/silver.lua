@@ -1,7 +1,6 @@
 -- silver: MacBook Air M1, Fedora Asahi
 return {
     browser = "helium",
-    files   = "ghostty --class=local.nnn -e env NNN_PLUG='y:clippath;Y:clipfile' nnn",
     scale   = "2",
     cm      = "srgb",
     dpi     = 192,  -- 96 * scale, for XWayland apps
@@ -28,11 +27,6 @@ return {
                 },
             },
         })
-
-        -- Unlock KWallet with the login password (saved browser and gh logins)
-        hl.on("hyprland.start", function ()
-            hl.exec_cmd("test -x /usr/libexec/pam_kwallet_init && /usr/libexec/pam_kwallet_init")
-        end)
 
         -- Closing the lid suspends (logind); lock first
         hl.bind("switch:on:Apple SMC power/lid events", hl.dsp.exec_cmd("shell-system-lock"), { locked = true })
