@@ -5,7 +5,7 @@ return {
     files   = "nautilus --new-window",
     mode    = "2560x1440@240",
     scale   = "1.25",
-    cm      = "srgb",  -- sRGB output instead of the panel's ~P3 gamut
-    bitdepth = 8,
+    cm      = "edid",  -- maps sRGB into the panel's ~P3 gamut using its EDID primaries
+    bitdepth = 10,  -- edid counts as wide gamut; Hyprland warns below 10-bit
     dpi     = 120,  -- 96 * scale, for XWayland apps
 }
