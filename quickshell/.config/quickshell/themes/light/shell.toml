@@ -14,7 +14,7 @@ nightlight       = "#fe640b"
 # Bar height at font base-size 12. With scale-with-font enabled, it
 # grows/shrinks with [font] base-size.
 scale-with-font  = true
-size-horizontal  = 26
+size-horizontal  = 28
 
 [hyprland]
 # Shared Hyprland-derived border tokens. Surface sections reference these so

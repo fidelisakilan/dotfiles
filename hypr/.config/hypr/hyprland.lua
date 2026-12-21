@@ -12,10 +12,11 @@ end
 
 hl.monitor({
     output   = "",
-    mode     = "preferred",
+    mode     = host.mode or "preferred",
     position = "auto",
     scale    = host.scale or "2",
     cm       = host.cm or "dp3",
+    bitdepth = host.bitdepth,
 })
 
 
@@ -232,20 +233,20 @@ hl.animation({ leaf = "specialWorkspace", enabled = true,  speed = 3,    bezier 
 
 -- Ref https://wiki.hypr.land/Configuring/Basics/Workspace-Rules/
 -- "Smart gaps" / "No gaps when only"
-hl.workspace_rule({ workspace = "w[tv1]", gaps_out = 0, gaps_in = 0 })
-hl.workspace_rule({ workspace = "f[1]",   gaps_out = 0, gaps_in = 0 })
-hl.window_rule({
-    name  = "no-gaps-wtv1",
-    match = { float = false, workspace = "w[tv1]" },
-    border_size = 0,
-    rounding    = 0,
-})
-hl.window_rule({
-    name  = "no-gaps-f1",
-    match = { float = false, workspace = "f[1]" },
-    border_size = 0,
-    rounding    = 0,
-})
+-- hl.workspace_rule({ workspace = "w[tv1]", gaps_out = 0, gaps_in = 0 })
+-- hl.workspace_rule({ workspace = "f[1]",   gaps_out = 0, gaps_in = 0 })
+-- hl.window_rule({
+--     name  = "no-gaps-wtv1",
+--     match = { float = false, workspace = "w[tv1]" },
+--     border_size = 0,
+--     rounding    = 0,
+-- })
+-- hl.window_rule({
+--     name  = "no-gaps-f1",
+--     match = { float = false, workspace = "f[1]" },
+--     border_size = 0,
+--     rounding    = 0,
+-- })
 
 -- See https://wiki.hypr.land/Configuring/Layouts/Dwindle-Layout/ for more
 hl.config({
@@ -277,12 +278,13 @@ hl.config({
     },
 })
 
--- Don't flip the OLED into HDR when a fullscreen app (Electron/Chromium) asks; it blanks and washes out
+-- Don't flip the monitor into HDR when a fullscreen app asks; HDR looks dull on the ~450-nit AOC
 hl.config({
     render = {
         cm_auto_hdr = 0,
     },
 })
+
 ----------------
 ----  MISC  ----
 ----------------
@@ -318,7 +320,7 @@ hl.config({
 
         follow_mouse = 1,
 
-        sensitivity = 0, -- -1.0 - 1.0, 0 means no modification.
+        sensitivity = -0.5, -- -1.0 - 1.0; G304 at 1600 DPI, so -0.5 keeps the 800 DPI speed with half-size steps
         accel_profile = "flat",
 
         touchpad = {
@@ -387,28 +389,28 @@ hl.bind("CTRL + " .. mainMod .. " + 5", hl.dsp.exec_cmd(shot .. " clip"))
 
 -- Dictation (Handy): hold F9 to talk and release to paste, or tap F9 to start and tap again to stop.
 -- Handy only has a toggle command, so the binds time the key: released within 300 ms = tap.
-local dictation = { locked = false, stopping = false, held = false, press = 0 }
-local function toggleDictation() hl.exec_cmd("handy --toggle-transcription") end
-hl.bind("F9", function ()
-  toggleDictation()
-  dictation.stopping = dictation.locked  -- this press ends a tapped recording, so its release does nothing
-  dictation.locked = false
-  dictation.held = false
-  dictation.press = dictation.press + 1
-  local press = dictation.press
-  hl.timer(function ()
-    if press == dictation.press then dictation.held = true end
-  end, { timeout = 300, type = "oneshot" })
-end)
-hl.bind("F9", function ()
-  if dictation.stopping then
-    dictation.stopping = false
-  elseif dictation.held then
-    toggleDictation()
-  else
-    dictation.locked = true
-  end
-end, { release = true })
+-- local dictation = { locked = false, stopping = false, held = false, press = 0 }
+-- local function toggleDictation() hl.exec_cmd("handy --toggle-transcription") end
+-- hl.bind("F9", function ()
+--   toggleDictation()
+--   dictation.stopping = dictation.locked  -- this press ends a tapped recording, so its release does nothing
+--   dictation.locked = false
+--   dictation.held = false
+--   dictation.press = dictation.press + 1
+--   local press = dictation.press
+--   hl.timer(function ()
+--     if press == dictation.press then dictation.held = true end
+--   end, { timeout = 300, type = "oneshot" })
+-- end)
+-- hl.bind("F9", function ()
+--   if dictation.stopping then
+--     dictation.stopping = false
+--   elseif dictation.held then
+--     toggleDictation()
+--   else
+--     dictation.locked = true
+--   end
+-- end, { release = true })
 
 hl.bind("CTRL + " .. mainMod .. " + A", hl.dsp.exec_cmd(terminal .. " -e ~/.local/bin/claude"))
 -- Toggle floating; a window that becomes floating gets 1200x800, centered.
@@ -425,6 +427,8 @@ end)
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen())
 -- Fake fullscreen: window stays tiled, the app thinks it's fullscreen
 hl.bind(mainMod .. " + CTRL + F", hl.dsp.window.fullscreen_state({ internal = 0, client = 2, action = "toggle" }))
+-- Maximize: fills the screen but keeps the bar and gaps
+hl.bind(mainMod .. " + M", hl.dsp.window.fullscreen({ mode = "maximized" }))
 hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd("shell-ipc shell.apps toggle"))  -- app launcher
 hl.bind(mainMod .. " + V", hl.dsp.layout("togglesplit"))    -- dwindle only
 
