@@ -92,7 +92,7 @@ BarWidget {
     if (target !== ids[index]) root.focusWorkspace(target)
   }
 
-  // The workspace each monitor shows carries its tiled layout: a square for
+  // The workspace each monitor shows carries its tiled layout: a diamond for
   // dwindle, a circle for scrolling, read from Hyprland on every switch.
   property string activeMode: "dwindle"
   property bool modeStale: false
@@ -100,7 +100,7 @@ BarWidget {
   function modeGlyph(mode) {
     if (mode === "scrolling") return "󰝥"
     if (mode === "floating") return "󰔶"
-    return "󱓻"
+    return "󰜋"
   }
 
   function showActiveMode() {

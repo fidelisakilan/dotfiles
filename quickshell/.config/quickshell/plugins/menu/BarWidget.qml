@@ -36,13 +36,27 @@ BarWidget {
     }
   }
 
+  Component {
+    id: archLogo
+    Shape {
+      width: implicitWidth
+      height: implicitHeight
+      preferredRendererType: Shape.CurveRenderer
+
+      ShapePath {
+        fillColor: button.foreground
+        strokeWidth: -1
+        PathSvg { path: "M47.5 0Q48.3 1.8 50.5 6.9Q52.7 12 53.3 13.5Q53.9 15 55.95 19.7Q58 24.4 59.25 27Q60.5 29.6 63.15 34.9Q65.8 40.2 68.55 45.3Q71.3 50.4 75.1 57.8Q78.9 65.2 83.6 73.8Q78.5 70.8 70.5 68.6Q73.4 70.2 76.15 72Q78.9 73.8 80.25 74.7Q81.6 75.6 83.95 77.5Q86.3 79.4 86.9 80Q93 91 94.9 94.8Q72 81.6 57.8 78.8Q58.4 76.6 58.4 73.8Q58.6 66.6 55.55 61.1Q52.5 55.6 48.05 55.3Q43.6 55 40.35 59.8Q37.1 64.6 36.9 71.8V72.4Q36.9 75.4 37.5 78.8Q23.2 81.6 0 94.8Q25.4 49.4 34.6 30Q39.7 34.2 48.2 37.8Q41.8 33.4 35.9 27Q39.1 20.6 47.5 0Z" }
+      }
+    }
+  }
+
   BarIconButton {
     id: button
     anchors.fill: parent
     bar: root.bar
     // Per machine: Fedora logo on silver, Arch logo elsewhere.
-    text: "\uf303"
-    iconComponent: hostname.text().trim() === "silver" ? fedoraLogo : null
+    iconComponent: hostname.text().trim() === "silver" ? fedoraLogo : archLogo
     onPressed: function(button) {
       if (!root.bar) return
       if (button === Qt.RightButton) root.bar.run("xdg-terminal-exec")
