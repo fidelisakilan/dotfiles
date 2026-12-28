@@ -1,5 +1,6 @@
 # Notifications. Colors and font come from theme.sh.
 [global]
+    show_age_threshold = -1
     follow = mouse
     origin = top-right
     offset = (20, 20)
