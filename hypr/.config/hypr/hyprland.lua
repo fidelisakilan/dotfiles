@@ -681,6 +681,12 @@ hl.window_rule({
 	center = true,
 })
 
+hl.window_rule({
+	name = "ghostty-focus",
+	match = { class = "^com\\.mitchellh\\.ghostty$" },
+	focus_on_activate = true,
+})
+
 local suppressMaximizeRule = hl.window_rule({
 	-- Ignore maximize requests from all apps. You'll probably like this.
 	name = "suppress-maximize-events",
