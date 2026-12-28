@@ -2,7 +2,7 @@
 [global]
     follow = mouse
     origin = top-right
-    offset = (12, 12)
+    offset = (20, 20)
     width = 380
     height = (0, 300)
     gap_size = 8
