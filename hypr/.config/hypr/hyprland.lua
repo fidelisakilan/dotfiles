@@ -538,7 +538,7 @@ hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special:mag
 
 -- Notifications
 hl.bind(mainMod .. " + comma", hl.dsp.exec_cmd("dunstctl close"))
-hl.bind(mainMod .. " + CTRL + comma", hl.dsp.exec_cmd("dunstctl set-paused toggle")) -- silence
+hl.bind(mainMod .. " + CTRL + comma", hl.dsp.exec_cmd(scripts .. "notifications.sh silence")) -- silence
 hl.bind(mainMod .. " + CTRL + T", hl.dsp.exec_cmd(scripts .. "status.sh")) -- time and battery
 
 -- Toggles
@@ -594,7 +594,7 @@ end, { release = true, transparent = true })
 local locked = { locked = true }
 local repeating = { locked = true, repeating = true }
 local function volume(step) -- "5%+" or "5%-"; also unmutes
-	return hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ 0; wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ " .. step)
+	return hl.dsp.exec_cmd(scripts .. "volume.sh " .. step)
 end
 local function brightness(step)
 	return hl.dsp.exec_cmd(scripts .. "brightness.sh " .. step)
@@ -603,7 +603,7 @@ hl.bind("XF86AudioRaiseVolume", volume("5%+"), repeating)
 hl.bind("XF86AudioLowerVolume", volume("5%-"), repeating)
 hl.bind("ALT + XF86AudioRaiseVolume", volume("1%+"), repeating)
 hl.bind("ALT + XF86AudioLowerVolume", volume("1%-"), repeating)
-hl.bind("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), locked)
+hl.bind("XF86AudioMute", hl.dsp.exec_cmd(scripts .. "volume.sh mute"), locked)
 hl.bind("SHIFT + XF86AudioMute", hl.dsp.exec_cmd(scripts .. "audio-switch.sh"), locked)
 hl.bind(
 	"XF86AudioMicMute",

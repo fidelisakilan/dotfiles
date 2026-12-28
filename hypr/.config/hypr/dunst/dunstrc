@@ -12,6 +12,8 @@
     format = "<b>%s</b>\n%b"
     max_icon_size = 64
     show_indicators = false
+    # Level bar for volume and brightness, as wide as the text
+    progress_bar_max_width = 348
     # Left click: do the notification's action (screenshots: annotate), then close
     mouse_left_click = do_action, close_current
     mouse_right_click = close_current
@@ -23,3 +25,14 @@
     timeout = 8
 [urgency_critical]
     timeout = 0
+
+# These answer a key press, so they show even while notifications are off
+[silence_status]
+    stack_tag = silence
+    override_pause_level = 100
+[volume_status]
+    stack_tag = volume
+    override_pause_level = 100
+[brightness_status]
+    stack_tag = brightness
+    override_pause_level = 100
