@@ -1,7 +1,8 @@
-# Written by the theme command
+# Written by theme.sh
 theme = dark:theme-dark,light:theme-light
 font-size = 14
-font-family = CaskaydiaCove Nerd Font
+font-family = FiraCode Nerd Font
+config-file = ?font
 confirm-close-surface = false
 mouse-scroll-multiplier = precision:0.5,discrete:0.5
 config-file = ?config.linux

@@ -22,7 +22,7 @@ install_arch() {
   sudo pacman -S --needed hyprland hyprlock hypridle fuzzel dunst awww uwsm xdg-desktop-portal-hyprland \
     xdg-desktop-portal-gtk xdg-terminal-exec grim slurp satty wl-clipboard hyprsunset \
     brightnessctl playerctl btop nnn jq stow xorg-xrdb ddcutil libnotify gtk3 \
-    libpulse python-terminaltexteffects python-gobject ttf-firacode-nerd ly
+    libpulse python-terminaltexteffects python-gobject ttf-firacode-nerd ttf-cascadia-code-nerd ttf-jetbrains-mono-nerd ly
 }
 
 if [[ ${1:-} != link ]]; then

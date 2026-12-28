@@ -1,12 +1,9 @@
 #!/usr/bin/env bash
-# Color theme for the desktop, terminal and terminal apps.
-#   theme                show the current theme
-#   theme list           names you can use
-#   theme set <name>     switch theme, keeping dark or light
-#   theme pick           choose one in fuzzel
-#   theme dark|light     switch mode
-#   theme toggle         the other mode
-#   theme apply          write everything again, after editing a palette or template
+# Color theme and font for the desktop, terminal and terminal apps.
+#   theme.sh pick     choose a theme in fuzzel
+#   theme.sh toggle   dark/light
+#   theme.sh font     choose a font in fuzzel
+#   theme.sh apply    write everything again, after editing a palette or template
 #
 # A theme is ~/.config/hypr/theme/palettes/<name>/{dark,light}: key=value colors, plus
 # optionally wallpaper (a file in ~/Pictures/wallpapers) and nvim (a colorscheme).
@@ -18,18 +15,21 @@ src="$HOME/.config/hypr/theme"
 conf="${XDG_CONFIG_HOME:-$HOME/.config}"
 out="$HOME/.local/state/theme"
 default_wallpaper=overpass-sunset.jpg
+fonts=("FiraCode Nerd Font" "CaskaydiaCove Nerd Font" "JetBrainsMono Nerd Font")
 
 name=$(cat "$out/name" 2>/dev/null || echo catppuccin)
 mode=$(cat "$out/mode" 2>/dev/null || echo dark)
+font=$(cat "$out/font" 2>/dev/null || echo "${fonts[0]}")
 
-die() { echo "theme: $*" >&2; exit 1; }
+die() { echo "theme.sh: $*" >&2; exit 1; }
 list() { (cd "$src/palettes" && printf '%s\n' *); }
+list_fonts() { local f; for f in "${fonts[@]}"; do if fc-list -q "$f"; then echo "$f"; fi; done; }
 
 # render <mode>: fill in every template with that mode's palette
 render() {
   local palette="$src/palettes/$name/$1" script key value wallpaper=$default_wallpaper nvim=
   [[ -f $palette ]] || die "$name has no $1 palette"
-  script="s/{{name}}/$name/g;s/{{mode}}/$1/g;"
+  script="s/{{name}}/$name/g;s/{{mode}}/$1/g;s/{{font}}/$font/g;"
   while IFS='=' read -r key value; do
     case $key in
       ''|'#'*) ;;
@@ -66,6 +66,7 @@ apply() {
   render dark
   render light
   ln -sfn "$mode" "$out/current"
+  echo "$font" > "$out/font"
   echo "$name" > "$out/name"
   echo "$mode" > "$out/mode"   # last: Neovim watches this folder
 
@@ -73,10 +74,8 @@ apply() {
   if [[ -d $conf/ghostty ]]; then
     mkdir -p "$conf/ghostty/themes"
     for m in dark light; do cp "$out/$m/ghostty" "$conf/ghostty/themes/theme-$m"; done
-  fi
-  if [[ -d $conf/herdr-app ]]; then
-    mkdir -p "$conf/herdr-app/themes"
-    for m in dark light; do cp "$out/$m/herdr.json" "$conf/herdr-app/themes/theme-$m.json"; done
+    # The empty line drops the config's own font, which is only the fallback
+    printf 'font-family = ""\nfont-family = %s\n' "$font" > "$conf/ghostty/font"
   fi
   if [[ -d $conf/yazi ]]; then
     for m in dark light; do
@@ -95,6 +94,7 @@ apply() {
     [[ $mode = light ]] && m=Adwaita || m=Adwaita-dark
     gsettings set org.gnome.desktop.interface gtk-theme "$m" || true
     gsettings set org.gnome.desktop.interface color-scheme "prefer-$mode" || true
+    gsettings set org.gnome.desktop.interface monospace-font-name "$font 11" || true
   fi
   reload ghostty
   reload btop
@@ -107,17 +107,15 @@ apply() {
 }
 
 case ${1:-} in
-  '') echo "$name $mode" ;;
-  list) list ;;
-  set)
-    [[ -n ${2:-} && -d $src/palettes/$2 ]] || die "pick one of: $(list | tr '\n' ' ')"
-    name=$2; apply ;;
   pick)
     pkill -x fuzzel && exit
     name=$(list | fuzzel --config="$out/current/fuzzel.ini" --dmenu --only-match --placeholder="Theme (now $name)") || exit 0
     apply ;;
-  dark|light) mode=$1; apply ;;
   toggle) [[ $mode = dark ]] && mode=light || mode=dark; apply ;;
+  font)
+    pkill -x fuzzel && exit
+    font=$(list_fonts | fuzzel --config="$out/current/fuzzel.ini" --dmenu --only-match --placeholder="Font (now ${font% Nerd Font})") || exit 0
+    apply ;;
   apply) apply ;;
-  *) die "unknown command: $1 (see the top of $0)" ;;
+  *) die "use pick, toggle, font or apply" ;;
 esac

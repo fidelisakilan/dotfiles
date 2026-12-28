@@ -178,7 +178,7 @@
     16
   ],
   "theme": {
-    "light": "theme-light",
-    "dark": "theme-dark"
+    "light": "catppuccin-latte",
+    "dark": "catppuccin-mocha"
   }
 }

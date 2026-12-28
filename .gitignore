@@ -1,4 +1,4 @@
 .DS_Store
-# Written by the theme command, when these folders are links into the repo
+# Written by theme.sh, when this folder is a link into the repo
 ghostty/.config/ghostty/themes/
-herdr-app/.config/herdr-app/themes/theme-*.json
+ghostty/.config/ghostty/font

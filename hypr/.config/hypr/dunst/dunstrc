@@ -1,4 +1,4 @@
-# Notifications. Colors come from the theme command.
+# Notifications. Colors and font come from theme.sh.
 [global]
     follow = mouse
     origin = top-right
@@ -9,7 +9,6 @@
     padding = 12
     horizontal_padding = 14
     frame_width = 2
-    font = FiraCode Nerd Font 11
     format = "<b>%s</b>\n%b"
     max_icon_size = 64
     show_indicators = false
