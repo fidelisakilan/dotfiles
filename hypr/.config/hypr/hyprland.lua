@@ -539,7 +539,7 @@ hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special:mag
 -- Notifications
 hl.bind(mainMod .. " + comma", hl.dsp.exec_cmd("dunstctl close"))
 hl.bind(mainMod .. " + CTRL + comma", hl.dsp.exec_cmd(scripts .. "notifications.sh silence")) -- silence
-hl.bind(mainMod .. " + CTRL + T", hl.dsp.exec_cmd(scripts .. "status.sh")) -- time and battery
+hl.bind(mainMod .. " + grave", hl.dsp.exec_cmd(scripts .. "status.sh")) -- time and battery
 
 -- Toggles
 hl.bind(mainMod .. " + CTRL + I", hl.dsp.exec_cmd(scripts .. "stay-awake.sh"))
