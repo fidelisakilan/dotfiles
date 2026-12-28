@@ -6,6 +6,7 @@ bg_alt=181825
 bg=1e1e2e
 surface=313244
 selection=45475a
+inactive_border=45475a
 muted=6c7086
 overlay=7f849c
 subtle=a6adc8
