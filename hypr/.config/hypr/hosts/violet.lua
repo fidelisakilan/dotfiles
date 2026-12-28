@@ -3,6 +3,6 @@ return {
 	scale = "1",
 	cm = "dp3",
 	bitdepth = 10,
-	vrr = 2,
+	vrr = 0,
 	dpi = 96,
 }
