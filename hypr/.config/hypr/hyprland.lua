@@ -129,7 +129,7 @@ hl.config({
 	decoration = {
 		-- Change transparency of focused and unfocused windows
 		active_opacity = 1.0,
-		inactive_opacity = 1.0,
+		inactive_opacity = 0.9,
 
 		shadow = {
 			enabled = false,
@@ -685,6 +685,12 @@ hl.window_rule({
 	match = { class = ".*" },
 
 	idle_inhibit = "fullscreen",
+})
+
+hl.window_rule({
+	name = "terminal-opacity",
+	match = { class = "^com\\.mitchellh\\.ghostty$" },
+	opacity = "0.9 override 0.9 override 0.9 override",
 })
 
 hl.window_rule({
