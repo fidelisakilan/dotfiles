@@ -136,7 +136,7 @@ hl.config({
 		},
 
 		blur = {
-			size = 3,
+			enabled = false,
 		},
 	},
 })
