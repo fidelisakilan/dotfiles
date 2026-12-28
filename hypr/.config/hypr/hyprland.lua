@@ -58,7 +58,7 @@ hl.on("hyprland.start", function()
 	hl.exec_cmd(
 		"dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP PATH && systemctl --user restart xdg-desktop-portal xdg-desktop-portal-gtk"
 	)
-	hl.exec_cmd("awww-daemon") -- wallpaper; restores the last image, set by toggle-theme.sh
+	hl.exec_cmd("awww-daemon") -- wallpaper; restores the last image, set by the theme command
 	hl.exec_cmd("echo Xft.dpi: " .. (host.dpi or 192) .. " | xrdb -merge") -- DPI for XWayland apps (pairs with xwayland.force_zero_scaling)
 	hl.exec_cmd(scripts .. "notifications.sh") -- dunst
 	hl.exec_cmd("hypridle") -- screensaver, lock and displays off when idle: hypridle.conf
@@ -100,25 +100,10 @@ hl.env("QT_QPA_PLATFORMTHEME", "kde")
 -----------------------
 
 -- Refer to https://wiki.hypr.land/Configuring/Basics/Variables/
-local themes = {
-	dark = { -- Catppuccin Mocha
-		active_border = "rgba(89b4faff)",
-		inactive_border = "rgba(45475aff)",
-	},
-	light = { -- Catppuccin Latte
-		active_border = "rgba(1e66f5ff)",
-		inactive_border = "rgba(bcc0ccaa)",
-	},
-}
-
-local theme
-do
-	local f = io.open(os.getenv("HOME") .. "/.config/hypr/.theme") -- dark or light, written by toggle-theme.sh
-	local mode = f and f:read("l") or "dark"
-	if f then
-		f:close()
-	end
-	theme = themes[mode]
+-- Border colors, written by the theme command (without them Hyprland uses its own)
+local ok, theme = pcall(dofile, os.getenv("HOME") .. "/.local/state/theme/current/hyprland.lua")
+if not ok then
+	theme = {}
 end
 
 hl.config({
@@ -559,7 +544,8 @@ hl.bind(mainMod .. " + CTRL + T", hl.dsp.exec_cmd(scripts .. "status.sh")) -- ti
 -- Toggles
 hl.bind(mainMod .. " + CTRL + I", hl.dsp.exec_cmd(scripts .. "stay-awake.sh"))
 hl.bind(mainMod .. " + CTRL + N", hl.dsp.exec_cmd(scripts .. "nightlight.sh"))
-hl.bind(mainMod .. " + CTRL + P", hl.dsp.exec_cmd(scripts .. "toggle-theme.sh"))
+hl.bind(mainMod .. " + CTRL + P", hl.dsp.exec_cmd("~/.local/bin/theme toggle")) -- dark/light
+hl.bind(mainMod .. " + CTRL + SHIFT + P", hl.dsp.exec_cmd("~/.local/bin/theme pick"))
 
 -- Lock screen
 hl.bind(mainMod .. " + CTRL + L", hl.dsp.exec_cmd(scripts .. "lock.sh"))

@@ -1,3 +1,4 @@
 .DS_Store
-# Current theme, written by toggle-theme.sh
-hypr/.config/hypr/.theme
+# Written by the theme command, when these folders are links into the repo
+ghostty/.config/ghostty/themes/
+herdr-app/.config/herdr-app/themes/theme-*.json

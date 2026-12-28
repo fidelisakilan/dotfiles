@@ -1,5 +1,5 @@
-theme = dark:Catppuccin Mocha,light:Catppuccin Latte
-cursor-color = #dc8a78
+# Written by the theme command
+theme = dark:theme-dark,light:theme-light
 font-size = 14
 font-family = CaskaydiaCove Nerd Font
 confirm-close-surface = false

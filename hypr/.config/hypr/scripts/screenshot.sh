@@ -16,13 +16,9 @@ windows() {
     hyprctl -j clients | jq -r --arg ws "$ws" \
         '.[] | select(.workspace.id as $w | ($ws | split(",") | map(tonumber)) | index($w)) | "\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])"'
 }
-# selection colors follow the current Catppuccin mode: blue border like the windows
-if [[ $(cat "$HOME/.config/hypr/.theme" 2>/dev/null) == light ]]; then
-    shade=dce0e8 blue=1e66f5
-else
-    shade=11111b blue=89b4fa
-fi
-pick() { windows | slurp -b "${shade}88" -c "${blue}ff" -s 00000000 -w 2; }
+# selection colors from the current theme: accent border like the windows
+. "$HOME/.local/state/theme/current/slurp.sh"
+pick() { windows | slurp -b "${shade}88" -c "${accent}ff" -s 00000000 -w 2; }
 
 case "$mode" in
     output)

@@ -36,11 +36,17 @@ if [[ ${1:-} != link ]]; then
 fi
 
 # Real directories, so files these apps write stay out of the repo.
-mkdir -p ~/.config/{btop,nnn,satty} ~/Pictures/wallpapers
-stow -t ~ hypr shell-apps
+mkdir -p ~/.config/{btop,nnn,satty} ~/.local/bin ~/Pictures/wallpapers
+stow -t ~ hypr shell-apps theme
+# Links to theme files that are no longer in the repo
+find ~/.config/btop ~/.config/satty -xtype l -delete
 
-# First-run state; toggle-theme.sh maintains these afterwards.
-[[ -e ~/.config/hypr/.theme ]] || echo dark > ~/.config/hypr/.theme
-[[ -e ~/.config/btop/btop.conf ]] || echo 'color_theme = "shell-dark"' > ~/.config/btop/btop.conf
-[[ -e ~/.config/satty/theme.css ]] || cp ~/.config/satty/themes/dark.css ~/.config/satty/theme.css
+# Colors for every app; keeps the current theme if there is one.
+~/.local/bin/theme apply
+[[ -e ~/.config/btop/btop.conf ]] || touch ~/.config/btop/btop.conf
+if grep -q '^color_theme' ~/.config/btop/btop.conf; then
+  sed -i 's/^color_theme = .*/color_theme = "current"/' ~/.config/btop/btop.conf
+else
+  echo 'color_theme = "current"' >> ~/.config/btop/btop.conf
+fi
 echo "Linked. Log out and pick the Hyprland session."

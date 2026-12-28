@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>name</key><string>{{name}} {{mode}}</string>
+<key>settings</key><array>
+<dict><key>settings</key><dict>
+<key>background</key><string>#{{bg}}</string><key>foreground</key><string>#{{fg}}</string>
+<key>caret</key><string>#{{cursor}}</string><key>selection</key><string>#{{selection}}</string>
+<key>lineHighlight</key><string>#{{surface}}</string>
+</dict></dict>
+<dict><key>scope</key><string>comment, punctuation.definition.comment</string><key>settings</key><dict><key>foreground</key><string>#{{overlay}}</string></dict></dict>
+<dict><key>scope</key><string>string, markup.inserted, markup.raw</string><key>settings</key><dict><key>foreground</key><string>#{{green}}</string></dict></dict>
+<dict><key>scope</key><string>constant, constant.numeric, constant.language</string><key>settings</key><dict><key>foreground</key><string>#{{orange}}</string></dict></dict>
+<dict><key>scope</key><string>constant.character.escape, string.regexp</string><key>settings</key><dict><key>foreground</key><string>#{{pink}}</string></dict></dict>
+<dict><key>scope</key><string>keyword, storage.type, storage.modifier</string><key>settings</key><dict><key>foreground</key><string>#{{purple}}</string></dict></dict>
+<dict><key>scope</key><string>keyword.operator, support.type.property-name</string><key>settings</key><dict><key>foreground</key><string>#{{teal}}</string></dict></dict>
+<dict><key>scope</key><string>entity.name.function, support.function, markup.heading, entity.name.section</string><key>settings</key><dict><key>foreground</key><string>#{{blue}}</string></dict></dict>
+<dict><key>scope</key><string>entity.name.type, entity.name.class, support.type, support.class, entity.other.attribute-name</string><key>settings</key><dict><key>foreground</key><string>#{{yellow}}</string></dict></dict>
+<dict><key>scope</key><string>variable.language, entity.name.tag, markup.deleted, invalid</string><key>settings</key><dict><key>foreground</key><string>#{{red}}</string></dict></dict>
+</array></dict></plist>

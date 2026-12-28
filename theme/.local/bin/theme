@@ -1,0 +1,123 @@
+#!/usr/bin/env bash
+# Color theme for the desktop, terminal and terminal apps.
+#   theme                show the current theme
+#   theme list           names you can use
+#   theme set <name>     switch theme, keeping dark or light
+#   theme pick           choose one in fuzzel
+#   theme dark|light     switch mode
+#   theme toggle         the other mode
+#   theme apply          write everything again, after editing a palette or template
+#
+# A theme is ~/.config/theme/palettes/<name>/{dark,light}: key=value colors, plus
+# optionally wallpaper (a file in ~/Pictures/wallpapers) and nvim (a colorscheme).
+# Each app has a template using those keys as {{key}}. Both modes are rendered to
+# ~/.local/state/theme/{dark,light}, and "current" there links to the one in use.
+set -euo pipefail
+
+src="${XDG_CONFIG_HOME:-$HOME/.config}/theme"
+conf="${XDG_CONFIG_HOME:-$HOME/.config}"
+out="$HOME/.local/state/theme"
+default_wallpaper=overpass-sunset.jpg
+
+name=$(cat "$out/name" 2>/dev/null || echo catppuccin)
+mode=$(cat "$out/mode" 2>/dev/null || echo dark)
+
+die() { echo "theme: $*" >&2; exit 1; }
+list() { (cd "$src/palettes" && printf '%s\n' *); }
+
+# render <mode>: fill in every template with that mode's palette
+render() {
+  local palette="$src/palettes/$name/$1" script key value wallpaper=$default_wallpaper nvim=
+  [[ -f $palette ]] || die "$name has no $1 palette"
+  script="s/{{name}}/$name/g;s/{{mode}}/$1/g;"
+  while IFS='=' read -r key value; do
+    case $key in
+      ''|'#'*) ;;
+      wallpaper) wallpaper=$value ;;
+      nvim) nvim=$value ;;
+      *) script+="s/{{$key}}/$value/g;" ;;
+    esac
+  done < "$palette"
+  # Wallpapers aren't in the repo, so this machine may not have it
+  [[ -f $HOME/Pictures/wallpapers/$wallpaper ]] || wallpaper=$default_wallpaper
+  wallpaper="$HOME/Pictures/wallpapers/$wallpaper"
+  script+="s|{{wallpaper}}|$wallpaper|g;s/{{nvim}}/$nvim/g"
+  mkdir -p "$out/$1"
+  for template in "$src"/templates/*; do
+    sed "$script" "$template" > "$out/$1/${template##*/}"
+  done
+  echo "$wallpaper" > "$out/$1/wallpaper"
+  if grep -nE '\{\{[a-z]' "$out/$1"/* >&2; then die "$palette is missing the keys above"; fi
+}
+
+# Ask a running app to reload, but only if it handles the signal (else it would die)
+reload() {
+  local pid mask
+  [[ -d /proc/self ]] || return 0
+  for pid in $(pgrep -u "$UID" -x "$1"); do
+    mask=$(awk '/^SigCgt/ { print $2 }' "/proc/$pid/status" 2>/dev/null) || continue
+    (( 0x${mask:-0} & 0x800 )) && kill -USR2 "$pid"
+  done
+  return 0
+}
+
+apply() {
+  local m
+  render dark
+  render light
+  ln -sfn "$mode" "$out/current"
+  echo "$name" > "$out/name"
+  echo "$mode" > "$out/mode"   # last: Neovim watches this folder
+
+  # Apps that only look in their own config folder
+  if [[ -d $conf/ghostty ]]; then
+    mkdir -p "$conf/ghostty/themes"
+    for m in dark light; do cp "$out/$m/ghostty" "$conf/ghostty/themes/theme-$m"; done
+  fi
+  if [[ -d $conf/herdr-app ]]; then
+    mkdir -p "$conf/herdr-app/themes"
+    for m in dark light; do cp "$out/$m/herdr.json" "$conf/herdr-app/themes/theme-$m.json"; done
+  fi
+  if [[ -d $conf/yazi ]]; then
+    for m in dark light; do
+      mkdir -p "$conf/yazi/flavors/theme-$m.yazi"
+      cp "$out/$m/yazi.toml" "$conf/yazi/flavors/theme-$m.yazi/flavor.toml"
+      cp "$out/$m/yazi.tmtheme.xml" "$conf/yazi/flavors/theme-$m.yazi/tmtheme.xml"
+    done
+  fi
+  if [[ -d $conf/btop ]]; then
+    mkdir -p "$conf/btop/themes"
+    cp "$out/current/btop.theme" "$conf/btop/themes/current.theme"
+  fi
+  if [[ -d $conf/satty ]]; then cp "$out/current/satty.css" "$conf/satty/theme.css"; fi
+
+  if command -v gsettings >/dev/null; then   # Ghostty, GTK portal, libadwaita
+    [[ $mode = light ]] && m=Adwaita || m=Adwaita-dark
+    gsettings set org.gnome.desktop.interface gtk-theme "$m" || true
+    gsettings set org.gnome.desktop.interface color-scheme "prefer-$mode" || true
+  fi
+  reload ghostty
+  reload btop
+
+  if [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]]; then
+    awww img --transition-type none "$(cat "$out/current/wallpaper")" || true
+    hyprctl reload >/dev/null || true
+    "$conf/hypr/scripts/notifications.sh" reload >/dev/null || true
+  fi
+}
+
+case ${1:-} in
+  '') echo "$name $mode" ;;
+  list) list ;;
+  set)
+    [[ -n ${2:-} && -d $src/palettes/$2 ]] || die "pick one of: $(list | tr '\n' ' ')"
+    name=$2; apply ;;
+  pick)
+    pkill -x fuzzel && exit
+    name=$(list | fuzzel --config="$out/current/fuzzel.ini" --dmenu --only-match --placeholder="Theme (now $name)") || exit 0
+    apply ;;
+  dark|light) mode=$1; apply ;;
+  toggle) [[ $mode = dark ]] && mode=light || mode=dark; apply ;;
+  apply) apply ;;
+  *) die "unknown command: $1 (see the top of $0)" ;;
+esac

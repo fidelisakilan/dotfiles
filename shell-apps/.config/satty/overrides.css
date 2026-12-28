@@ -1,4 +1,4 @@
-/* Catppuccin colors for the current mode (toggle-theme.sh copies themes/<mode>.css here). */
+/* Colors, written by the theme command. */
 @import url("theme.css");
 
 /* Let satty's window shrink horizontally: its default toolbar sizing forces a ~954px minimum width. */

@@ -1,4 +1,4 @@
-# Notifications. Colors are in dark.conf and light.conf.
+# Notifications. Colors come from the theme command.
 [global]
     follow = mouse
     origin = top-right

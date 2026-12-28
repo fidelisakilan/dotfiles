@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# App launcher in the current dark/light theme. Run again to close it.
+# App launcher in the current theme. Run again to close it.
 pkill -x fuzzel && exit
-mode=$(cat ~/.config/hypr/.theme 2>/dev/null || echo dark)
-exec fuzzel --config="$HOME/.config/hypr/fuzzel/$mode.ini"
+exec fuzzel --config="$HOME/.local/state/theme/current/fuzzel.ini"

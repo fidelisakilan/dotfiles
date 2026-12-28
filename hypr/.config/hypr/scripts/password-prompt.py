@@ -17,7 +17,7 @@ gi.require_version("PolkitAgent", "1.0")
 from gi.repository import Gio, GLib, Polkit, PolkitAgent
 
 TRIES = 3
-HYPR = os.path.expanduser("~/.config/hypr")
+COLORS = os.path.expanduser("~/.local/state/theme/current/fuzzel.ini")
 OBJECT = "/local/PasswordPrompt"
 POLKIT = "org.freedesktop.PolicyKit1"
 INTERFACE = Gio.DBusNodeInfo.new_for_xml("""
@@ -41,15 +41,10 @@ class Request:
         self.fuzzel = self.session = None
 
     def ask(self, note=""):
-        try:
-            with open(f"{HYPR}/.theme") as f:
-                theme = f.read().strip()
-        except OSError:
-            theme = "dark"
         # fuzzel only runs once at a time, so close an open launcher
         subprocess.run(["pkill", "-x", "fuzzel"], check=False)
         self.fuzzel = Gio.Subprocess.new(
-            ["fuzzel", f"--config={HYPR}/fuzzel/{theme}.ini", "--dmenu", "--password",
+            ["fuzzel", f"--config={COLORS}", "--dmenu", "--password",
              "--placeholder=", f"--mesg={note}{self.reason}", "--prompt-only=Password: "],
             Gio.SubprocessFlags.STDOUT_PIPE)
         self.fuzzel.communicate_utf8_async(None, None, self.answered)
