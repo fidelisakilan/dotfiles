@@ -343,6 +343,213 @@ hl.device({
 })
 
 
+------------------
+---- FLOATING ----
+------------------
+
+-- Floating windows share one remembered size and open beside each other.
+-- Windows floated here get a tag, so dialogs and file pickers never count.
+local toggle_float
+do
+	local TAG = "userfloat"
+	local GAP = 16 -- between windows, borders included
+	local EDGE = 11 -- to the screen edge: gaps_out + border_size
+	local OFFSET = 40 -- cascade step when nothing fits beside
+	local state = (os.getenv("XDG_STATE_HOME") or os.getenv("HOME") .. "/.local/state") .. "/hypr-float-size"
+
+	local size -- last floating size, { w, h }
+	local last -- address of the last focused floating window
+	do
+		local f = io.open(state)
+		if f then
+			local w, h = f:read("n", "n")
+			f:close()
+			if w and h then
+				size = { w = w, h = h }
+			end
+		end
+	end
+
+	local function is_ours(w)
+		if not (w and w.floating) then
+			return false
+		end
+		for _, tag in pairs(w.tags) do
+			if tag == TAG then
+				return true
+			end
+		end
+		return false
+	end
+
+	local function remember(w)
+		if not is_ours(w) or (w.fullscreen or 0) ~= 0 then
+			return
+		end
+		local width, height = math.floor(w.size.x), math.floor(w.size.y)
+		if width < 100 or height < 100 or (size and size.w == width and size.h == height) then
+			return
+		end
+		size = { w = width, h = height }
+		local f = io.open(state, "w")
+		if f then
+			f:write(width, " ", height, "\n")
+			f:close()
+		end
+	end
+
+	local function remember_last()
+		if last then
+			remember(hl.get_window("address:" .. last))
+		end
+	end
+
+	-- Our other floating windows on w's workspace, most recently used first
+	local function neighbours(w)
+		local found = {}
+		for _, o in ipairs(hl.get_windows({ floating = true })) do
+			if o.address ~= w.address and o.workspace and w.workspace and o.workspace.id == w.workspace.id and is_ours(o) then
+				found[#found + 1] = o
+			end
+		end
+		table.sort(found, function(a, b)
+			return a.focus_history_id < b.focus_history_id
+		end)
+		return found
+	end
+
+	local function clamp(v, low, high)
+		return math.max(low, math.min(v, high))
+	end
+
+	-- Top left corner for a width x height window
+	local function find_spot(others, area, width, height)
+		local max_x, max_y = area.right - width, area.bottom - height
+		local function is_free(x, y)
+			for _, o in ipairs(others) do
+				if
+					x < o.at.x + o.size.x
+					and o.at.x < x + width
+					and y < o.at.y + o.size.y
+					and o.at.y < y + height
+				then
+					return false
+				end
+			end
+			return true
+		end
+
+		-- Beside a window, on its roomier side first, top edges lined up
+		for _, o in ipairs(others) do
+			local right, left = o.at.x + o.size.x + GAP, o.at.x - GAP - width
+			local sides = { right, left }
+			if left - area.left > max_x - right then
+				sides = { left, right }
+			end
+			local y = clamp(o.at.y, area.top, max_y)
+			for _, x in ipairs(sides) do
+				if x >= area.left and x <= max_x and is_free(x, y) then
+					return x, y
+				end
+			end
+		end
+
+		if #others == 0 then
+			return (area.left + max_x) / 2, (area.top + max_y) / 2
+		end
+
+		-- No room: step away from the last used window until no other one starts there
+		local function is_taken(x, y)
+			for _, o in ipairs(others) do
+				if math.abs(o.at.x - x) < OFFSET / 2 and math.abs(o.at.y - y) < OFFSET / 2 then
+					return true
+				end
+			end
+			return false
+		end
+		local from = others[1].at
+		for step = 1, 10 do
+			for _, dir in ipairs({ { 1, 1 }, { -1, 1 }, { -1, -1 }, { 1, -1 } }) do
+				local x = clamp(from.x + dir[1] * step * OFFSET, area.left, max_x)
+				local y = clamp(from.y + dir[2] * step * OFFSET, area.top, max_y)
+				if not is_taken(x, y) then
+					return x, y
+				end
+			end
+		end
+		return clamp(from.x, area.left, max_x), clamp(from.y, area.top, max_y)
+	end
+
+	local function float_window(w)
+		local m = w.monitor or hl.get_active_monitor()
+		if not m then
+			return
+		end
+		remember_last()
+
+		local mon_w, mon_h = m.width / m.scale, m.height / m.scale
+		local area = {
+			left = m.position.x + m.reserved.left + EDGE,
+			top = m.position.y + m.reserved.top + EDGE,
+			right = m.position.x + mon_w - m.reserved.right - EDGE,
+			bottom = m.position.y + mon_h - m.reserved.bottom - EDGE,
+		}
+		-- Until a size is remembered: 1800x1200, or 80% x 85% of the monitor where that doesn't fit (silver)
+		local want = size or { w = math.min(1800, mon_w * 0.8), h = math.min(1200, mon_h * 0.85) }
+		local width = math.floor(math.min(want.w, area.right - area.left))
+		local height = math.floor(math.min(want.h, area.bottom - area.top))
+		local x, y = find_spot(neighbours(w), area, width, height)
+
+		local window = "address:" .. w.address
+		hl.dispatch(hl.dsp.window.float({ action = "enable", window = window }))
+		hl.dispatch(hl.dsp.window.tag({ tag = "+" .. TAG, window = window }))
+		hl.dispatch(hl.dsp.window.resize({ x = width, y = height, window = window }))
+		hl.dispatch(hl.dsp.window.move({ x = math.floor(x), y = math.floor(y), window = window }))
+	end
+
+	function toggle_float(w)
+		if not w then
+			return
+		end
+		local window = "address:" .. w.address
+		if w.floating then
+			remember(w)
+			hl.dispatch(hl.dsp.window.tag({ tag = "-" .. TAG, window = window }))
+			hl.dispatch(hl.dsp.window.float({ action = "disable", window = window }))
+		else
+			float_window(w)
+			last = w.address
+			hl.dispatch(hl.dsp.focus({ window = window }))
+		end
+	end
+
+	hl.on("window.active", function(w)
+		remember_last()
+		if is_ours(w) then
+			last = w.address
+		end
+	end)
+	hl.on("window.close", function(w)
+		if w and w.address == last then
+			remember(w)
+			last = nil
+		end
+	end)
+
+	-- A program with a floating window on this workspace opens its next one floating too
+	hl.on("window.open", function(w)
+		if not w or w.floating or w.class == "" or (w.fullscreen or 0) ~= 0 then
+			return
+		end
+		for _, o in ipairs(neighbours(w)) do
+			if o.class == w.class then
+				float_window(w)
+				return
+			end
+		end
+	end)
+end
+
 ---------------------
 ---- KEYBINDINGS ----
 ---------------------
@@ -413,16 +620,8 @@ hl.bind("CTRL + " .. mainMod .. " + 5", hl.dsp.exec_cmd(shot .. " clip"))
 -- end, { release = true })
 
 hl.bind("CTRL + " .. mainMod .. " + A", hl.dsp.exec_cmd(terminal .. " -e ~/.local/bin/claude"))
--- Toggle floating; a window that becomes floating gets 1200x800, centered.
--- Re-focus it, since the cursor may now be over another window (follow_mouse).
-hl.bind(mainMod .. " + T", function ()
-    hl.dispatch(hl.dsp.window.float({ action = "toggle" }))
-    local w = hl.get_active_window()
-    if w and w.floating then
-        hl.dispatch(hl.dsp.window.resize({ x = 1200, y = 800 }))
-        hl.dispatch(hl.dsp.window.center())
-        hl.dispatch(hl.dsp.focus({ window = "address:" .. w.address }))
-    end
+hl.bind(mainMod .. " + T", function()
+	toggle_float(hl.get_active_window())
 end)
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen())
 -- Fake fullscreen: window stays tiled, the app thinks it's fullscreen
