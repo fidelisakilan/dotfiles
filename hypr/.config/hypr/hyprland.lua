@@ -451,6 +451,10 @@ do
 
 	-- A program with a floating window on this workspace opens its next one floating too
 	hl.on("window.open", function(w)
+		if w and w.class == "local.yazi" then
+			float_window(w)
+			return
+		end
 		if not w or w.floating or w.class == "" or (w.fullscreen or 0) ~= 0 then
 			return
 		end
@@ -662,6 +666,12 @@ hl.window_rule({
 })
 
 -- Example window rules that are useful
+
+hl.window_rule({
+	name = "yazi",
+	match = { class = "^local\\.yazi$" },
+	float = true,
+})
 
 hl.window_rule({
 	name = "satty",
