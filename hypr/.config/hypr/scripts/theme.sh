@@ -15,6 +15,8 @@ src="$HOME/.config/hypr/theme"
 conf="${XDG_CONFIG_HOME:-$HOME/.config}"
 out="$HOME/.local/state/theme"
 default_wallpaper=overpass-sunset.jpg
+dark_opacity=90
+light_opacity=80
 fonts=("FiraCode Nerd Font" "CaskaydiaCove Nerd Font" "JetBrainsMono Nerd Font")
 
 name=$(cat "$out/name" 2>/dev/null || echo catppuccin)
@@ -27,9 +29,12 @@ list_fonts() { local f; for f in "${fonts[@]}"; do if fc-list -q "$f"; then echo
 
 # render <mode>: fill in every template with that mode's palette
 render() {
-  local palette="$src/palettes/$name/$1" script key value wallpaper=$default_wallpaper nvim=
+  local palette="$src/palettes/$name/$1" script key value wallpaper=$default_wallpaper nvim= opacity=$dark_opacity alpha
+  [[ $1 = light ]] && opacity=$light_opacity
+  printf -v alpha %02x $(( (opacity * 255 + 50) / 100 ))
+  printf -v opacity %d.%02d $((opacity / 100)) $((opacity % 100))
   [[ -f $palette ]] || die "$name has no $1 palette"
-  script="s/{{name}}/$name/g;s/{{mode}}/$1/g;s/{{font}}/$font/g;"
+  script="s/{{name}}/$name/g;s/{{mode}}/$1/g;s/{{font}}/$font/g;s/{{opacity}}/$opacity/g;s/{{alpha}}/$alpha/g;"
   while IFS='=' read -r key value; do
     case $key in
       ''|'#'*) ;;

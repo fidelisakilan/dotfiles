@@ -127,9 +127,9 @@ hl.config({
 	},
 
 	decoration = {
-		-- Change transparency of focused and unfocused windows
-		active_opacity = 1.0,
-		inactive_opacity = 0.9,
+		-- Same for focused and unfocused windows; set in theme.sh
+		active_opacity = theme.opacity,
+		inactive_opacity = theme.opacity,
 
 		shadow = {
 			enabled = false,
@@ -482,6 +482,7 @@ hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen())
 hl.bind(mainMod .. " + CTRL + F", hl.dsp.window.fullscreen_state({ internal = 0, client = 2, action = "toggle" }))
 -- Maximize: fills the screen but keeps the gaps
 hl.bind(mainMod .. " + M", hl.dsp.window.fullscreen({ mode = "maximized" }))
+hl.bind(mainMod .. " + Backspace", hl.dsp.window.set_prop({ prop = "opaque", value = "toggle" }))
 hl.bind(mainMod .. " + V", hl.dsp.layout("togglesplit")) -- dwindle only
 -- Tall half-width column instead of the full width, and back
 hl.bind(mainMod .. " + SHIFT + V", function()
@@ -685,12 +686,6 @@ hl.window_rule({
 	match = { class = ".*" },
 
 	idle_inhibit = "fullscreen",
-})
-
-hl.window_rule({
-	name = "terminal-opacity",
-	match = { class = "^com\\.mitchellh\\.ghostty$" },
-	opacity = "0.9 override 0.9 override 0.9 override",
 })
 
 hl.window_rule({
