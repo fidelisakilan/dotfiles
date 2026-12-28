@@ -247,9 +247,10 @@ hl.config({
 
 -- Floating windows share one remembered size and open beside each other.
 -- Windows floated here get a tag, so dialogs and file pickers never count.
-local toggle_float
+local toggle_float, toggle_column
 do
 	local TAG = "userfloat"
+	local COLUMN = "column" -- made tall by toggle_column; its size is not remembered
 	local GAP = 16 -- between windows, borders included
 	local EDGE = 11 -- to the screen edge: gaps_out + border_size
 	local OFFSET = 40 -- cascade step when nothing fits beside
@@ -268,16 +269,20 @@ do
 		end
 	end
 
-	local function is_ours(w)
+	local function is_floating_as(w, wanted)
 		if not (w and w.floating) then
 			return false
 		end
 		for _, tag in pairs(w.tags) do
-			if tag == TAG then
+			if tag == wanted then
 				return true
 			end
 		end
 		return false
+	end
+
+	local function is_ours(w)
+		return is_floating_as(w, TAG)
 	end
 
 	local function remember(w)
@@ -306,7 +311,13 @@ do
 	local function neighbours(w)
 		local found = {}
 		for _, o in ipairs(hl.get_windows({ floating = true })) do
-			if o.address ~= w.address and o.workspace and w.workspace and o.workspace.id == w.workspace.id and is_ours(o) then
+			if
+				o.address ~= w.address
+				and o.workspace
+				and w.workspace
+				and o.workspace.id == w.workspace.id
+				and is_ours(o)
+			then
 				found[#found + 1] = o
 			end
 		end
@@ -325,12 +336,7 @@ do
 		local max_x, max_y = area.right - width, area.bottom - height
 		local function is_free(x, y)
 			for _, o in ipairs(others) do
-				if
-					x < o.at.x + o.size.x
-					and o.at.x < x + width
-					and y < o.at.y + o.size.y
-					and o.at.y < y + height
-				then
+				if x < o.at.x + o.size.x and o.at.x < x + width and y < o.at.y + o.size.y and o.at.y < y + height then
 					return false
 				end
 			end
@@ -378,6 +384,16 @@ do
 		return clamp(from.x, area.left, max_x), clamp(from.y, area.top, max_y)
 	end
 
+	-- The part of a monitor that windows may cover
+	local function usable_area(m)
+		return {
+			left = m.position.x + m.reserved.left + EDGE,
+			top = m.position.y + m.reserved.top + EDGE,
+			right = m.position.x + m.width / m.scale - m.reserved.right - EDGE,
+			bottom = m.position.y + m.height / m.scale - m.reserved.bottom - EDGE,
+		}
+	end
+
 	local function float_window(w)
 		local m = w.monitor or hl.get_active_monitor()
 		if not m then
@@ -386,12 +402,7 @@ do
 		remember_last()
 
 		local mon_w, mon_h = m.width / m.scale, m.height / m.scale
-		local area = {
-			left = m.position.x + m.reserved.left + EDGE,
-			top = m.position.y + m.reserved.top + EDGE,
-			right = m.position.x + mon_w - m.reserved.right - EDGE,
-			bottom = m.position.y + mon_h - m.reserved.bottom - EDGE,
-		}
+		local area = usable_area(m)
 		-- Until a size is remembered: 1800x1200, or 80% x 85% of the monitor where that doesn't fit (silver)
 		local want = size or { w = math.min(1800, mon_w * 0.8), h = math.min(1200, mon_h * 0.85) }
 		local width = math.floor(math.min(want.w, area.right - area.left))
@@ -413,12 +424,37 @@ do
 		if w.floating then
 			remember(w)
 			hl.dispatch(hl.dsp.window.tag({ tag = "-" .. TAG, window = window }))
+			hl.dispatch(hl.dsp.window.tag({ tag = "-" .. COLUMN, window = window }))
 			hl.dispatch(hl.dsp.window.float({ action = "disable", window = window }))
 		else
 			float_window(w)
 			last = w.address
 			hl.dispatch(hl.dsp.focus({ window = window }))
 		end
+	end
+
+	-- Tall window, half the monitor wide and centered; again to tile it
+	function toggle_column(w)
+		local m = w and (w.monitor or hl.get_active_monitor())
+		if not m or (w.fullscreen or 0) ~= 0 then
+			return
+		end
+		if is_floating_as(w, COLUMN) then
+			toggle_float(w)
+			return
+		end
+		remember(w)
+		local area = usable_area(m)
+		local width = math.floor((area.right - area.left - GAP) / 2)
+		local height = math.floor(area.bottom - area.top)
+		local x = math.floor((area.left + area.right - width) / 2)
+		local window = "address:" .. w.address
+		hl.dispatch(hl.dsp.window.tag({ tag = "-" .. TAG, window = window }))
+		hl.dispatch(hl.dsp.window.tag({ tag = "+" .. COLUMN, window = window }))
+		hl.dispatch(hl.dsp.window.float({ action = "enable", window = window }))
+		hl.dispatch(hl.dsp.window.resize({ x = width, y = height, window = window }))
+		hl.dispatch(hl.dsp.window.move({ x = x, y = math.floor(area.top), window = window }))
+		hl.dispatch(hl.dsp.focus({ window = window }))
 	end
 
 	hl.on("window.active", function(w)
@@ -476,6 +512,10 @@ hl.bind(mainMod .. " + CTRL + F", hl.dsp.window.fullscreen_state({ internal = 0,
 -- Maximize: fills the screen but keeps the bar and gaps
 hl.bind(mainMod .. " + M", hl.dsp.window.fullscreen({ mode = "maximized" }))
 hl.bind(mainMod .. " + V", hl.dsp.layout("togglesplit")) -- dwindle only
+-- Tall half-width column instead of the full width, and back
+hl.bind(mainMod .. " + SHIFT + V", function()
+	toggle_column(hl.get_active_window())
+end)
 -- Move/resize windows with mainMod + LMB/RMB and dragging
 hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
 hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
@@ -490,11 +530,11 @@ hl.bind(mainMod .. " + L", hl.dsp.focus({ direction = "right" }))
 hl.bind(mainMod .. " + K", hl.dsp.focus({ direction = "up" }))
 hl.bind(mainMod .. " + J", hl.dsp.focus({ direction = "down" }))
 -- Cycle focus through the workspace's windows, floating and tiled alike
-hl.bind("ALT + Tab", function()
+hl.bind(mainMod .. " + Tab", function()
 	hl.dispatch(hl.dsp.window.cycle_next())
 	hl.dispatch(hl.dsp.window.bring_to_top())
 end)
-hl.bind("ALT + SHIFT + Tab", function()
+hl.bind(mainMod .. " + SHIFT + Tab", function()
 	hl.dispatch(hl.dsp.window.cycle_next({ next = false }))
 	hl.dispatch(hl.dsp.window.bring_to_top())
 end)
