@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Brightness of the focused display, shown with osd.sh: brightness.sh +5 | -5 | 100
+# Brightness of the focused display, shown as a notification: brightness.sh +5 | -5 | 100
 # Laptop panel: brightnessctl. External monitor: ddcutil, over the video cable.
 [[ ${1:-} =~ ^([+-]?)([0-9]+)$ ]] || { echo "usage: ${0##*/} +N|-N|N" >&2; exit 1; }
 sign=${BASH_REMATCH[1]} amount=${BASH_REMATCH[2]}
@@ -9,7 +9,7 @@ exec 9>"${XDG_RUNTIME_DIR:-/tmp}/brightness.lock"
 flock -n 9 || exit 0
 
 show() {
-  [[ $1 ]] && ~/.config/hypr/scripts/osd.sh "󰃠 $1%" 1500 "$1"
+  [[ $1 ]] && notify-send -t 1500 -h string:x-dunst-stack-tag:brightness -h "int:value:$1" "Brightness $1%"
 }
 
 monitor=$(hyprctl monitors -j | jq -r '.[] | select(.focused).name')

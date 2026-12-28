@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Volume of the current output, shown with osd.sh: volume.sh 5%+ | 5%- | mute
+# Volume of the current output, shown as a notification: volume.sh 5%+ | 5%- | mute
 sink=@DEFAULT_AUDIO_SINK@
 case ${1:-} in
   mute) wpctl set-mute $sink toggle ;;
@@ -9,5 +9,5 @@ esac
 
 read -r _ level muted < <(wpctl get-volume $sink)   # "Volume: 0.51 [MUTED]"
 percent=$(awk -v l="$level" 'BEGIN { printf "%.0f", l * 100 }')
-[[ $muted ]] && title="󰝟 muted" || title="󰕾 $percent%"
-~/.config/hypr/scripts/osd.sh "$title" 1500 "$percent"
+[[ $muted ]] && title="Volume muted" || title="Volume $percent%"
+notify-send -t 1500 -h string:x-dunst-stack-tag:volume -h "int:value:$percent" "$title"

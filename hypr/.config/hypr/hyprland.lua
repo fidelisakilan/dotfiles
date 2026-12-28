@@ -56,7 +56,7 @@ local scripts = "~/.config/hypr/scripts/"
 --
 hl.on("hyprland.start", function()
 	hl.exec_cmd(
-		"dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP PATH && { " .. scripts .. "status.sh; systemctl --user restart xdg-desktop-portal xdg-desktop-portal-gtk; }"
+		"dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP PATH && systemctl --user restart xdg-desktop-portal xdg-desktop-portal-gtk"
 	)
 	hl.exec_cmd("awww-daemon") -- wallpaper; restores the last image, set by theme.sh
 	hl.exec_cmd("echo Xft.dpi: " .. (host.dpi or 192) .. " | xrdb -merge") -- DPI for XWayland apps (pairs with xwayland.force_zero_scaling)
@@ -603,7 +603,7 @@ hl.bind("SHIFT + XF86AudioMute", hl.dsp.exec_cmd(scripts .. "audio-switch.sh"), 
 hl.bind(
 	"XF86AudioMicMute",
 	hl.dsp.exec_cmd(
-		"wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle; " .. scripts .. "osd.sh \"Microphone\n$(wpctl get-volume @DEFAULT_AUDIO_SOURCE@)\""
+		"wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle; notify-send -t 1500 -h string:x-dunst-stack-tag:mic Microphone \"$(wpctl get-volume @DEFAULT_AUDIO_SOURCE@)\""
 	),
 	locked
 )
