@@ -11,17 +11,18 @@ install_fedora() {
   # Only satty comes from this one; its Hyprland packages would clash.
   sudo dnf copr enable sdegler/hyprland
   sudo dnf config-manager setopt "copr:copr.fedorainfracloud.org:sdegler:hyprland.includepkgs=satty"
+  sudo dnf copr enable lihaohong/yazi
   sudo dnf install --setopt=install_weak_deps=False \
     hyprland hyprlock hypridle fuzzel dunst awww uwsm xdg-desktop-portal-hyprland xdg-desktop-portal-gtk \
     xdg-terminal-exec grim slurp satty wl-clipboard hyprsunset brightnessctl playerctl \
-    btop nnn jq stow xrdb ddcutil libnotify gtk3 pulseaudio-utils python3-gobject uv ly
+    btop nnn yazi jq stow xrdb ddcutil libnotify gtk3 pulseaudio-utils python3-gobject uv ly
   uv tool install terminaltexteffects  # tte, for the screensaver
 }
 
 install_arch() {
   sudo pacman -S --needed hyprland hyprlock hypridle fuzzel dunst awww uwsm xdg-desktop-portal-hyprland \
     xdg-desktop-portal-gtk xdg-terminal-exec grim slurp satty wl-clipboard hyprsunset \
-    brightnessctl playerctl btop nnn jq stow xorg-xrdb ddcutil libnotify gtk3 \
+    brightnessctl playerctl btop nnn yazi jq stow xorg-xrdb ddcutil libnotify gtk3 \
     libpulse python-terminaltexteffects python-gobject ttf-firacode-nerd ttf-cascadia-code-nerd ttf-jetbrains-mono-nerd ly
 }
 
@@ -37,7 +38,7 @@ fi
 
 # Real directories, so files these apps write stay out of the repo.
 mkdir -p ~/.config/{btop,nnn} ~/.local/bin ~/Pictures/wallpapers
-stow -t ~ hypr shell-apps
+stow -t ~ hypr shell-apps yazi
 # Links to theme files that are no longer in the repo
 find ~/.config/btop -xtype l -delete
 
