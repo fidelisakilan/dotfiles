@@ -27,12 +27,30 @@
     timeout = 0
 
 # These answer a key press, so they show even while notifications are off
-[silence_status]
-    stack_tag = silence
-    override_pause_level = 100
-[volume_status]
-    stack_tag = volume
+[audio_status]
+    stack_tag = audio
     override_pause_level = 100
 [brightness_status]
     stack_tag = brightness
+    override_pause_level = 100
+[mic_status]
+    stack_tag = mic
+    override_pause_level = 100
+[nightlight_status]
+    stack_tag = nightlight
+    override_pause_level = 100
+[screenshot_status]
+    appname = Screenshot
+    override_pause_level = 100
+[silence_status]
+    stack_tag = silence
+    override_pause_level = 100
+[status_status]
+    stack_tag = status
+    override_pause_level = 100
+[stay-awake_status]
+    stack_tag = stay-awake
+    override_pause_level = 100
+[volume_status]
+    stack_tag = volume
     override_pause_level = 100
