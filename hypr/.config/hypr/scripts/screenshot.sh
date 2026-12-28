@@ -17,9 +17,12 @@ windows() {
         '.[] | select(.workspace.id as $w | ($ws | split(",") | map(tonumber)) | index($w)) | "\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])"'
 }
 # selection colors follow the current Catppuccin mode: blue border like the windows
-colors="$HOME/.config/quickshell/themes/$(cat "$HOME/.config/hypr/.theme" 2>/dev/null || echo dark)/colors.toml"
-color() { sed -n "s/^$1 = \"#\(.*\)\"/\1/p" "$colors"; }
-pick() { windows | slurp -b "$(color darker_background)88" -c "$(color blue)ff" -s 00000000 -w 2; }
+if [[ $(cat "$HOME/.config/hypr/.theme" 2>/dev/null) == light ]]; then
+    shade=dce0e8 blue=1e66f5
+else
+    shade=11111b blue=89b4fa
+fi
+pick() { windows | slurp -b "${shade}88" -c "${blue}ff" -s 00000000 -w 2; }
 
 case "$mode" in
     output)

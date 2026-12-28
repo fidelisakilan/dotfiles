@@ -43,18 +43,7 @@ hl.config({
 ---- MY PROGRAMS ----
 ---------------------
 
--- The Quickshell shell (bar, menu, notifications, OSD, lock, idle, polkit)
--- lives in ~/.config/quickshell; its shell-* commands go first on PATH.
-do
-	local bin_dir, kept = os.getenv("HOME") .. "/.config/quickshell/bin", {}
-	for entry in (os.getenv("PATH") or "/usr/local/bin:/usr/bin"):gmatch("[^:]+") do
-		if entry ~= bin_dir then
-			table.insert(kept, entry)
-		end
-	end
-	table.insert(kept, 1, bin_dir)
-	hl.env("PATH", table.concat(kept, ":"))
-end
+local scripts = "~/.config/hypr/scripts/"
 
 -------------------
 ---- AUTOSTART ----
@@ -71,8 +60,10 @@ hl.on("hyprland.start", function()
 	)
 	hl.exec_cmd("awww-daemon") -- wallpaper; restores the last image, set by toggle-theme.sh
 	hl.exec_cmd("echo Xft.dpi: " .. (host.dpi or 192) .. " | xrdb -merge") -- DPI for XWayland apps (pairs with xwayland.force_zero_scaling)
-	hl.exec_cmd("qs") -- shell: bar, menu, notifications, OSD, lock, idle, polkit
-	hl.exec_cmd("shell-toggle-nightlight --sync") -- night light: hyprsunset on the 7:00/18:00 schedule in that script
+	hl.exec_cmd(scripts .. "notifications.sh") -- dunst
+	hl.exec_cmd("hypridle") -- screensaver, lock and displays off when idle: hypridle.conf
+	hl.exec_cmd("rm -f $XDG_RUNTIME_DIR/nightlight-toggled; hyprsunset") -- night light: schedule in hyprsunset.conf
+	hl.exec_cmd(scripts .. "password-prompt.py") -- admin password prompts, in fuzzel
 	hl.exec_cmd("handy --start-hidden") -- dictation app
 end)
 
@@ -490,16 +481,11 @@ end
 
 local mainMod = "SUPER"
 
--- Shortcuts the shell registers (~/.config/quickshell/shortcuts)
-local function shell(name)
-	return hl.dsp.global("shell:" .. name)
-end
-
 -- Apps
 hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd("ghostty"))
 hl.bind(mainMod .. " + SHIFT + Return", hl.dsp.exec_cmd("helium-browser"))
 hl.bind(mainMod .. " + SHIFT + B", hl.dsp.exec_cmd("helium-browser"))
-hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd("shell-ipc shell.apps toggle")) -- app launcher
+hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd(scripts .. "launcher.sh")) -- app launcher
 
 -- Windows
 local closeWindowBind = hl.bind(mainMod .. " + W", hl.dsp.window.close())
@@ -509,7 +495,7 @@ end)
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen())
 -- Fake fullscreen: window stays tiled, the app thinks it's fullscreen
 hl.bind(mainMod .. " + CTRL + F", hl.dsp.window.fullscreen_state({ internal = 0, client = 2, action = "toggle" }))
--- Maximize: fills the screen but keeps the bar and gaps
+-- Maximize: fills the screen but keeps the gaps
 hl.bind(mainMod .. " + M", hl.dsp.window.fullscreen({ mode = "maximized" }))
 hl.bind(mainMod .. " + V", hl.dsp.layout("togglesplit")) -- dwindle only
 -- Tall half-width column instead of the full width, and back
@@ -565,27 +551,21 @@ hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special:mag
 -- hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
 -- hl.bind(mainMod .. " + mouse_up",   hl.dsp.focus({ workspace = "e-1" }))
 
--- Shell: panels and notifications
-hl.bind(mainMod .. " + CTRL + S", shell("panel.shell.audio"))
-hl.bind(mainMod .. " + CTRL + B", shell("panel.shell.bluetooth"))
-hl.bind(mainMod .. " + CTRL + W", shell("panel.shell.network"))
-hl.bind(mainMod .. " + CTRL + D", shell("panel.shell.display"))
-hl.bind(mainMod .. " + comma", shell("ipc.notifications.dismissOne"))
-hl.bind(mainMod .. " + CTRL + comma", hl.dsp.exec_cmd("shell-toggle-notification-silencing"))
+-- Notifications
+hl.bind(mainMod .. " + comma", hl.dsp.exec_cmd("dunstctl close"))
+hl.bind(mainMod .. " + CTRL + comma", hl.dsp.exec_cmd("dunstctl set-paused toggle")) -- silence
+hl.bind(mainMod .. " + CTRL + T", hl.dsp.exec_cmd(scripts .. "status.sh")) -- time and battery
 
--- Shell: toggles
-hl.bind(mainMod .. " + SHIFT + SPACE", hl.dsp.exec_cmd("shell-toggle-bar"))
-hl.bind(mainMod .. " + CTRL + I", hl.dsp.exec_cmd("shell-toggle-idle")) -- stay awake
-hl.bind(mainMod .. " + CTRL + N", hl.dsp.exec_cmd("shell-toggle-nightlight"))
-hl.bind(mainMod .. " + CTRL + P", hl.dsp.exec_cmd("~/.config/hypr/scripts/toggle-theme.sh"))
+-- Toggles
+hl.bind(mainMod .. " + CTRL + I", hl.dsp.exec_cmd(scripts .. "stay-awake.sh"))
+hl.bind(mainMod .. " + CTRL + N", hl.dsp.exec_cmd(scripts .. "nightlight.sh"))
+hl.bind(mainMod .. " + CTRL + P", hl.dsp.exec_cmd(scripts .. "toggle-theme.sh"))
 
--- Lock screen and power menu
-hl.bind(mainMod .. " + CTRL + L", hl.dsp.exec_cmd("shell-system-lock"))
-hl.bind(mainMod .. " + ESCAPE", hl.dsp.exec_cmd("shell-ipc shell.power toggle")) -- power menu
-hl.bind("XF86PowerOff", hl.dsp.exec_cmd("shell-ipc shell.power toggle"), { locked = true })
+-- Lock screen
+hl.bind(mainMod .. " + CTRL + L", hl.dsp.exec_cmd(scripts .. "lock.sh"))
 
 -- Screenshots (grim + slurp + satty)
-local shot = "~/.config/hypr/scripts/screenshot.sh"
+local shot = scripts .. "screenshot.sh"
 hl.bind("Print", hl.dsp.exec_cmd(shot))
 hl.bind("SHIFT + Print", hl.dsp.exec_cmd(shot .. " clip"))
 hl.bind("CTRL + Print", hl.dsp.exec_cmd(shot .. " output"))
@@ -623,27 +603,38 @@ hl.bind("F9", function()
 	end
 end, { release = true, transparent = true })
 
--- Laptop multimedia keys for volume and LCD brightness
--- Volume, brightness (DDC on external monitors) and media keys
+-- Volume, brightness (DDC on external monitors) and media keys. ALT: steps of 1
 local locked = { locked = true }
 local repeating = { locked = true, repeating = true }
-hl.bind("XF86AudioRaiseVolume", shell("audio.raise"), repeating)
-hl.bind("XF86AudioLowerVolume", shell("audio.lower"), repeating)
-hl.bind("XF86AudioMute", shell("audio.mute-toggle"), locked)
-hl.bind("SHIFT + XF86AudioMute", hl.dsp.exec_cmd("shell-audio-output-switch"), locked)
-hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd("shell-audio-input-mute"), locked)
-hl.bind("ALT + XF86AudioRaiseVolume", hl.dsp.exec_cmd("shell-audio-output-volume +1"), repeating)
-hl.bind("ALT + XF86AudioLowerVolume", hl.dsp.exec_cmd("shell-audio-output-volume -1"), repeating)
-hl.bind("XF86MonBrightnessUp", shell("brightness.raise"), repeating)
-hl.bind("XF86MonBrightnessDown", shell("brightness.lower"), repeating)
-hl.bind("SHIFT + XF86MonBrightnessUp", hl.dsp.exec_cmd("shell-brightness-display 100%"), locked)
-hl.bind("SHIFT + XF86MonBrightnessDown", hl.dsp.exec_cmd("shell-brightness-display 1%"), locked)
-hl.bind("ALT + XF86MonBrightnessUp", hl.dsp.exec_cmd("shell-brightness-display +1%"), repeating)
-hl.bind("ALT + XF86MonBrightnessDown", hl.dsp.exec_cmd("shell-brightness-display 1%-"), repeating)
-hl.bind("XF86AudioNext", shell("ipc.media.next"), locked)
-hl.bind("XF86AudioPause", shell("ipc.media.playPause"), locked)
-hl.bind("XF86AudioPlay", shell("ipc.media.playPause"), locked)
-hl.bind("XF86AudioPrev", shell("ipc.media.previous"), locked)
+local function volume(step) -- "5%+" or "5%-"; also unmutes
+	return hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ 0; wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ " .. step)
+end
+local function brightness(step)
+	return hl.dsp.exec_cmd(scripts .. "brightness.sh " .. step)
+end
+hl.bind("XF86AudioRaiseVolume", volume("5%+"), repeating)
+hl.bind("XF86AudioLowerVolume", volume("5%-"), repeating)
+hl.bind("ALT + XF86AudioRaiseVolume", volume("1%+"), repeating)
+hl.bind("ALT + XF86AudioLowerVolume", volume("1%-"), repeating)
+hl.bind("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), locked)
+hl.bind("SHIFT + XF86AudioMute", hl.dsp.exec_cmd(scripts .. "audio-switch.sh"), locked)
+hl.bind(
+	"XF86AudioMicMute",
+	hl.dsp.exec_cmd(
+		"wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle; notify-send -t 1500 -h string:x-dunst-stack-tag:mic Microphone \"$(wpctl get-volume @DEFAULT_AUDIO_SOURCE@)\""
+	),
+	locked
+)
+hl.bind("XF86MonBrightnessUp", brightness("+5"), repeating)
+hl.bind("XF86MonBrightnessDown", brightness("-5"), repeating)
+hl.bind("ALT + XF86MonBrightnessUp", brightness("+1"), repeating)
+hl.bind("ALT + XF86MonBrightnessDown", brightness("-1"), repeating)
+hl.bind("SHIFT + XF86MonBrightnessUp", brightness("100"), locked)
+hl.bind("SHIFT + XF86MonBrightnessDown", brightness("1"), locked)
+hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), locked)
+hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), locked)
+hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), locked)
+hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), locked)
 
 --------------------------------
 ---- WINDOWS AND WORKSPACES ----
@@ -707,7 +698,7 @@ hl.window_rule({
 })
 
 hl.window_rule({
-	-- The screensaver (shell-screensaver-launch) fills the screen but must not hold off the idle lock
+	-- The screensaver (scripts/screensaver.sh) fills the screen but must not hold off the idle lock
 	name = "screensaver",
 	match = { class = "shell.screensaver" },
 

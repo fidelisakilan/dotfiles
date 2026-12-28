@@ -1,5 +1,3 @@
 .DS_Store
-# Runtime state written by the desktop shell
-quickshell/.config/quickshell/state/
+# Current theme, written by toggle-theme.sh
 hypr/.config/hypr/.theme
-hypr/.config/hypr/wallpaper.conf

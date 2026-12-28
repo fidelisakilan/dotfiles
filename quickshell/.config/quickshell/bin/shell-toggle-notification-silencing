@@ -1,5 +1,0 @@
-#!/bin/bash
-
-# Toggle Do Not Disturb.
-
-shell-ipc -q notifications toggleDnd

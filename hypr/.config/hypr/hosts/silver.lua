@@ -60,6 +60,6 @@ return {
 		})
 
 		-- Closing the lid suspends (logind); lock first
-		hl.bind("switch:on:Apple SMC power/lid events", hl.dsp.exec_cmd("shell-system-lock"), { locked = true })
+		hl.bind("switch:on:Apple SMC power/lid events", hl.dsp.exec_cmd("~/.config/hypr/scripts/lock.sh"), { locked = true })
 	end,
 }

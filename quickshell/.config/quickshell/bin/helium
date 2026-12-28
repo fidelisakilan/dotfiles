@@ -1,6 +1,0 @@
-#!/bin/bash
-
-# Outside GNOME, Chromium does not use GNOME Keyring by itself, and could not
-# read the cookies and logins encrypted with the key kept there.
-
-exec /usr/bin/helium --password-store=gnome-libsecret "$@"
