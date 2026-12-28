@@ -1,0 +1,1 @@
+require("last-dir"):setup()

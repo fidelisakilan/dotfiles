@@ -2,3 +2,5 @@
 # Written by theme.sh, when this folder is a link into the repo
 ghostty/.config/ghostty/themes/
 ghostty/.config/ghostty/font
+# theme-dark and theme-light come from theme.sh, the rest from "ya pkg install"
+yazi/.config/yazi/flavors/

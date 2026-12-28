@@ -1,0 +1,14 @@
+[[mgr.prepend_keymap]]
+on   = [ "c", "y" ]
+run  = 'shell --orphan -- for p in %s; do echo "file://$p"; done | wl-copy -t text/uri-list'
+desc = "Copy selected files to system clipboard"
+
+[[mgr.prepend_keymap]]
+on   = [ "g", "s" ]
+run  = "cd /mnt/CorsairSSD"
+desc = "Go to CorsairSSD"
+
+[[mgr.prepend_keymap]]
+on   = [ "g", "r" ]
+run  = "plugin last-dir"
+desc = "Go to last folder"
