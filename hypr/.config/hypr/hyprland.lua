@@ -198,6 +198,8 @@ hl.config({
 		force_default_wallpaper = -1, -- Set to 0 or 1 to disable the anime mascot wallpapers
 		disable_hyprland_logo = true, -- If true disables the random hyprland logo / anime girl background. :(
 		allow_session_lock_restore = true,
+		key_press_enables_dpms = true,
+		mouse_move_enables_dpms = false,
 	},
 	cursor = {
 		inactive_timeout = 3, -- Hide the cursor after 3 s without mouse movement
@@ -551,6 +553,17 @@ hl.bind(mainMod .. " + CTRL + SHIFT + F", hl.dsp.exec_cmd(scripts .. "theme.sh f
 
 -- Lock screen
 hl.bind(mainMod .. " + CTRL + L", hl.dsp.exec_cmd(scripts .. "lock.sh"))
+local blankOnRelease = false
+hl.bind("Escape", function()
+	local monitor = hl.get_monitors()[1]
+	blankOnRelease = monitor ~= nil and monitor.dpms_status
+end, { locked = true, non_consuming = true })
+hl.bind("Escape", function()
+	if blankOnRelease then
+		hl.exec_cmd([[pidof hyprlock && hyprctl dispatch 'hl.dsp.dpms({ action = "disable" })']])
+	end
+	blankOnRelease = false
+end, { locked = true, non_consuming = true, transparent = true, release = true })
 
 -- Screenshots (grim + slurp + satty)
 local shot = scripts .. "screenshot.sh"
