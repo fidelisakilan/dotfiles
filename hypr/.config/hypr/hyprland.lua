@@ -127,9 +127,8 @@ hl.config({
 	},
 
 	decoration = {
-		-- Same for focused and unfocused windows; set in theme.sh
-		active_opacity = theme.opacity,
-		inactive_opacity = theme.opacity,
+		active_opacity = 1.0,
+		inactive_opacity = 1.0,
 
 		shadow = {
 			enabled = false,
@@ -699,6 +698,12 @@ hl.window_rule({
 	match = { class = ".*" },
 
 	idle_inhibit = "fullscreen",
+})
+
+hl.window_rule({
+	name = "terminal-opacity",
+	match = { class = "^com\\.mitchellh\\.ghostty$" },
+	opacity = string.format("%s override %s override 1.0 override", theme.opacity or 1.0, theme.opacity or 1.0),
 })
 
 hl.window_rule({
