@@ -6,9 +6,9 @@ state="$dir/.theme"
 current=$(cat "$state" 2>/dev/null || echo dark)
 [ "${1:-}" ] && new="$1" || { [ "$current" = dark ] && new=light || new=dark; }
 
-# Wallpaper per mode. awww swaps it without a gap (hyprpaper briefly showed
+# Same wallpaper in both modes. awww swaps it without a gap (hyprpaper briefly showed
 # Hyprland's default wallpaper); the lock screen reads wallpaper.conf.
-[ "$new" = light ] && wall=tropic_island_day.jpg || wall=tropic_island_night.jpg
+wall=overpass-sunset.jpg
 echo "path = ~/Pictures/wallpapers/$wall" > "$dir/wallpaper.conf"
 awww img --transition-type none "$HOME/Pictures/wallpapers/$wall"
 
