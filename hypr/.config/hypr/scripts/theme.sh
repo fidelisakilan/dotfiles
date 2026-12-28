@@ -16,7 +16,7 @@ conf="${XDG_CONFIG_HOME:-$HOME/.config}"
 out="$HOME/.local/state/theme"
 default_wallpaper=overpass-sunset.jpg
 dark_opacity=90
-light_opacity=80
+light_opacity=100
 fonts=("FiraCode Nerd Font" "CaskaydiaCove Nerd Font" "JetBrainsMono Nerd Font")
 
 name=$(cat "$out/name" 2>/dev/null || echo catppuccin)
