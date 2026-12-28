@@ -12,3 +12,8 @@ desc = "Go to CorsairSSD"
 on   = [ "g", "r" ]
 run  = "plugin last-dir"
 desc = "Go to last folder"
+
+[[mgr.prepend_keymap]]
+on   = "!"
+run  = 'shell --orphan -- ghostty --working-directory="$PWD"'
+desc = "Open terminal here"
