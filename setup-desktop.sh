@@ -14,7 +14,7 @@ install_fedora() {
   sudo dnf install --setopt=install_weak_deps=False \
     hyprland hyprlock hypridle fuzzel dunst awww uwsm xdg-desktop-portal-hyprland xdg-desktop-portal-gtk \
     xdg-terminal-exec grim slurp satty wl-clipboard hyprsunset brightnessctl playerctl \
-    btop nnn jq stow xrdb ddcutil libnotify gtk3 pulseaudio-utils python3-gobject uv ly
+    btop nnn jq stow xrdb ddcutil libnotify gtk3 pulseaudio-utils python3-gobject python3-cairo gtk4-layer-shell uv ly
   uv tool install terminaltexteffects  # tte, for the screensaver
 }
 
@@ -22,7 +22,7 @@ install_arch() {
   sudo pacman -S --needed hyprland hyprlock hypridle fuzzel dunst awww uwsm xdg-desktop-portal-hyprland \
     xdg-desktop-portal-gtk xdg-terminal-exec grim slurp satty wl-clipboard hyprsunset \
     brightnessctl playerctl btop nnn jq stow xorg-xrdb ddcutil libnotify gtk3 \
-    libpulse python-terminaltexteffects python-gobject ttf-firacode-nerd ttf-cascadia-code-nerd ttf-jetbrains-mono-nerd ly
+    libpulse python-terminaltexteffects python-gobject python-cairo gtk4-layer-shell ttf-firacode-nerd ttf-cascadia-code-nerd ttf-jetbrains-mono-nerd ly
 }
 
 if [[ ${1:-} != link ]]; then

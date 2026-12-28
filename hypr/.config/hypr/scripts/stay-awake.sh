@@ -9,4 +9,4 @@ else
     systemd-inhibit --what=idle --who=stay-awake --why="Turned on by hand" sleep infinity
   text="Stay awake on"
 fi
-notify-send -t 1500 -h string:x-dunst-stack-tag:stay-awake "$text"
+~/.config/hypr/scripts/osd.sh "$text"

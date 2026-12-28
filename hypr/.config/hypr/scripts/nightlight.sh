@@ -19,4 +19,4 @@ else
   hyprctl hyprsunset temperature $night >/dev/null; now=on
 fi
 echo "$now $period" > "$state"
-notify-send -t 1500 -h string:x-dunst-stack-tag:nightlight "Night light $now"
+~/.config/hypr/scripts/osd.sh "Night light $now"

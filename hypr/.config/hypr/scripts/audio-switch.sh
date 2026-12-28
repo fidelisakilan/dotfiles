@@ -12,4 +12,4 @@ for i in "${!sinks[@]}"; do
 done
 
 pactl set-default-sink "${sinks[next]%%$'\t'*}"
-notify-send -t 1500 -h string:x-dunst-stack-tag:audio "Audio output" "${sinks[next]#*$'\t'}"
+~/.config/hypr/scripts/osd.sh "Audio output"$'\n'"${sinks[next]#*$'\t'}"
