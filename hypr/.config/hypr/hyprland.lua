@@ -471,6 +471,7 @@ local mainMod = "SUPER"
 hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd("ghostty"))
 hl.bind(mainMod .. " + SHIFT + Return", hl.dsp.exec_cmd("helium-browser"))
 hl.bind(mainMod .. " + SHIFT + B", hl.dsp.exec_cmd("helium-browser"))
+hl.bind(mainMod .. " + SHIFT + F", hl.dsp.exec_cmd("ghostty --class=local.yazi -e yazi"))
 hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd(scripts .. "launcher.sh")) -- app launcher
 
 -- Windows
@@ -702,7 +703,7 @@ hl.window_rule({
 
 hl.window_rule({
 	name = "terminal-opacity",
-	match = { class = "^com\\.mitchellh\\.ghostty$" },
+	match = { class = "^(com\\.mitchellh\\.ghostty|local\\.yazi)$" },
 	opacity = string.format("%s override %s override 1.0 override", theme.opacity or 1.0, theme.opacity or 1.0),
 })
 
