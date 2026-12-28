@@ -37,12 +37,12 @@ fi
 
 # Real directories, so files these apps write stay out of the repo.
 mkdir -p ~/.config/{btop,nnn,satty} ~/.local/bin ~/Pictures/wallpapers
-stow -t ~ hypr shell-apps theme
+stow -t ~ hypr shell-apps
 # Links to theme files that are no longer in the repo
 find ~/.config/btop ~/.config/satty -xtype l -delete
 
 # Colors for every app; keeps the current theme if there is one.
-~/.local/bin/theme apply
+~/.config/hypr/scripts/theme.sh apply
 [[ -e ~/.config/btop/btop.conf ]] || touch ~/.config/btop/btop.conf
 if grep -q '^color_theme' ~/.config/btop/btop.conf; then
   sed -i 's/^color_theme = .*/color_theme = "current"/' ~/.config/btop/btop.conf

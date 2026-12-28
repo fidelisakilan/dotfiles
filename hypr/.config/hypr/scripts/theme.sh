@@ -8,13 +8,13 @@
 #   theme toggle         the other mode
 #   theme apply          write everything again, after editing a palette or template
 #
-# A theme is ~/.config/theme/palettes/<name>/{dark,light}: key=value colors, plus
+# A theme is ~/.config/hypr/theme/palettes/<name>/{dark,light}: key=value colors, plus
 # optionally wallpaper (a file in ~/Pictures/wallpapers) and nvim (a colorscheme).
 # Each app has a template using those keys as {{key}}. Both modes are rendered to
 # ~/.local/state/theme/{dark,light}, and "current" there links to the one in use.
 set -euo pipefail
 
-src="${XDG_CONFIG_HOME:-$HOME/.config}/theme"
+src="$HOME/.config/hypr/theme"
 conf="${XDG_CONFIG_HOME:-$HOME/.config}"
 out="$HOME/.local/state/theme"
 default_wallpaper=overpass-sunset.jpg

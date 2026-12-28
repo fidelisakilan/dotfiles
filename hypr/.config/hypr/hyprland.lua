@@ -544,8 +544,8 @@ hl.bind(mainMod .. " + CTRL + T", hl.dsp.exec_cmd(scripts .. "status.sh")) -- ti
 -- Toggles
 hl.bind(mainMod .. " + CTRL + I", hl.dsp.exec_cmd(scripts .. "stay-awake.sh"))
 hl.bind(mainMod .. " + CTRL + N", hl.dsp.exec_cmd(scripts .. "nightlight.sh"))
-hl.bind(mainMod .. " + CTRL + P", hl.dsp.exec_cmd("~/.local/bin/theme toggle")) -- dark/light
-hl.bind(mainMod .. " + CTRL + SHIFT + P", hl.dsp.exec_cmd("~/.local/bin/theme pick"))
+hl.bind(mainMod .. " + CTRL + P", hl.dsp.exec_cmd(scripts .. "theme.sh toggle")) -- dark/light
+hl.bind(mainMod .. " + CTRL + SHIFT + P", hl.dsp.exec_cmd(scripts .. "theme.sh pick"))
 
 -- Lock screen
 hl.bind(mainMod .. " + CTRL + L", hl.dsp.exec_cmd(scripts .. "lock.sh"))
