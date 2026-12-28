@@ -1,0 +1,3 @@
+[D-BUS Service]
+Name=local.Osd
+Exec=/bin/sh -c 'exec "$HOME/.config/hypr/scripts/osd.py"'

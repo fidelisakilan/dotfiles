@@ -36,7 +36,7 @@ if [[ ${1:-} != link ]]; then
 fi
 
 # Real directories, so files these apps write stay out of the repo.
-mkdir -p ~/.config/{btop,nnn} ~/.local/bin ~/Pictures/wallpapers
+mkdir -p ~/.config/{btop,nnn} ~/.local/bin ~/.local/share/dbus-1/services ~/Pictures/wallpapers
 stow -t ~ hypr shell-apps
 # Links to theme files that are no longer in the repo
 find ~/.config/btop -xtype l -delete
