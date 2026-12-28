@@ -8,7 +8,7 @@
     gap_size = 8
     padding = 12
     horizontal_padding = 14
-    frame_width = 2
+    frame_width = 3
     format = "<b>%s</b>\n%b"
     max_icon_size = 64
     show_indicators = false
