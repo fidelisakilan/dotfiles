@@ -6,7 +6,7 @@
 mode="${1:-region}"
 dir="${XDG_PICTURES_DIR:-$HOME/Pictures}/Screenshots"
 mkdir -p "$dir"
-file="$dir/screenshot-$(date +%Y%m%d-%H%M%S).png"
+file="$dir/screenshot-$(date +%Y%m%d-%H%M%S-%3N).png"
 
 # visible windows as clickable rectangles for slurp
 windows() {
@@ -32,7 +32,7 @@ wl-copy < "$file"
 
 # wait for a click in the background so the keybind returns immediately
 (
-    action=$(notify-send -a Screenshot -i "$file" -t 8000 \
+    action=$(notify-send -a Screenshot -i "$file" -t 0 \
         -A default=Edit "Screenshot saved & copied" "Click to annotate")
     [[ $action == default ]] && satty --filename "$file" \
         --output-filename "$file" \

@@ -12,6 +12,10 @@
     format = "<b>%s</b>\n%b"
     max_icon_size = 64
     show_indicators = false
+    # Newest on top, so volume and brightness show above open cards
+    sort = update
+    # No "(22 more)" card; it showed under every popup while notifications are off
+    indicate_hidden = false
     # Level bar for volume and brightness, as wide as the text
     progress_bar_max_width = 378
     # Left click: do the notification's action (screenshots: annotate), then close
@@ -20,37 +24,44 @@
     mouse_middle_click = close_all
 
 [urgency_low]
-    timeout = 4
+    timeout = 0
+    override_dbus_timeout = 0
 [urgency_normal]
-    timeout = 8
+    timeout = 0
+    override_dbus_timeout = 0
 [urgency_critical]
     timeout = 0
 
 # These answer a key press, so they show even while notifications are off
 [audio_status]
     stack_tag = audio
+    override_dbus_timeout = 1500ms
     override_pause_level = 100
 [brightness_status]
     stack_tag = brightness
+    override_dbus_timeout = 1500ms
     override_pause_level = 100
 [mic_status]
     stack_tag = mic
+    override_dbus_timeout = 1500ms
     override_pause_level = 100
 [nightlight_status]
     stack_tag = nightlight
-    override_pause_level = 100
-[screenshot_status]
-    appname = Screenshot
+    override_dbus_timeout = 1500ms
     override_pause_level = 100
 [silence_status]
     stack_tag = silence
+    override_dbus_timeout = 1500ms
     override_pause_level = 100
 [status_status]
     stack_tag = status
+    override_dbus_timeout = 4s
     override_pause_level = 100
 [stay-awake_status]
     stack_tag = stay-awake
+    override_dbus_timeout = 1500ms
     override_pause_level = 100
 [volume_status]
     stack_tag = volume
+    override_dbus_timeout = 1500ms
     override_pause_level = 100
