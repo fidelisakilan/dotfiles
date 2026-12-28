@@ -3,7 +3,6 @@
 # Clicking the notification opens the image in satty for annotation.
 #   screenshot.sh          region -> file + clipboard + notification
 #   screenshot.sh output   whole focused monitor -> file + clipboard + notification
-#   screenshot.sh clip     region -> clipboard only, no file
 mode="${1:-region}"
 dir="${XDG_PICTURES_DIR:-$HOME/Pictures}/Screenshots"
 mkdir -p "$dir"
@@ -24,11 +23,6 @@ case "$mode" in
     output)
         mon=$(hyprctl -j monitors | jq -r '.[] | select(.focused) | .name')
         grim -o "$mon" "$file" || exit 1 ;;
-    clip)
-        geom=$(pick) || exit 0
-        grim -g "$geom" - | wl-copy
-        notify-send -u low "󰄀  Screenshot copied"
-        exit 0 ;;
     *)
         geom=$(pick) || exit 0
         grim -g "$geom" "$file" || exit 1 ;;

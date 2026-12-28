@@ -1,6 +1,0 @@
-/* Colors, written by theme.sh. */
-@import url("theme.css");
-
-/* Let satty's window shrink horizontally: its default toolbar sizing forces a ~954px minimum width. */
-* { min-width: 0; margin: 0; border-spacing: 0; }
-button { padding: 3px; }

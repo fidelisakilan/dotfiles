@@ -36,10 +36,10 @@ if [[ ${1:-} != link ]]; then
 fi
 
 # Real directories, so files these apps write stay out of the repo.
-mkdir -p ~/.config/{btop,nnn,satty} ~/.local/bin ~/Pictures/wallpapers
+mkdir -p ~/.config/{btop,nnn} ~/.local/bin ~/Pictures/wallpapers
 stow -t ~ hypr shell-apps
 # Links to theme files that are no longer in the repo
-find ~/.config/btop ~/.config/satty -xtype l -delete
+find ~/.config/btop -xtype l -delete
 
 # Colors for every app; keeps the current theme if there is one.
 ~/.config/hypr/scripts/theme.sh apply

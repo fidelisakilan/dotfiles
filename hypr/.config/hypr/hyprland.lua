@@ -554,12 +554,7 @@ hl.bind(mainMod .. " + CTRL + L", hl.dsp.exec_cmd(scripts .. "lock.sh"))
 -- Screenshots (grim + slurp + satty)
 local shot = scripts .. "screenshot.sh"
 hl.bind("Print", hl.dsp.exec_cmd(shot))
-hl.bind("SHIFT + Print", hl.dsp.exec_cmd(shot .. " clip"))
-hl.bind("CTRL + Print", hl.dsp.exec_cmd(shot .. " output"))
--- For keyboards without Print: 3 whole screen, 4 region, 5 region to clipboard
-hl.bind(mainMod .. " + CTRL + 3", hl.dsp.exec_cmd(shot .. " output"))
-hl.bind(mainMod .. " + CTRL + 4", hl.dsp.exec_cmd(shot))
-hl.bind(mainMod .. " + CTRL + 5", hl.dsp.exec_cmd(shot .. " clip"))
+hl.bind("SHIFT + Print", hl.dsp.exec_cmd(shot .. " output"))
 
 -- Dictation (Handy): hold F9 to talk and release to paste, or tap F9 to start and tap again to stop.
 -- Handy only has a toggle command, so the binds time the key: released within 300 ms = tap.
@@ -651,6 +646,14 @@ hl.window_rule({
 })
 
 -- Example window rules that are useful
+
+hl.window_rule({
+	name = "satty",
+	match = { class = "^com\\.gabm\\.satty$" },
+	float = true,
+	size = picker_size,
+	center = true,
+})
 
 local suppressMaximizeRule = hl.window_rule({
 	-- Ignore maximize requests from all apps. You'll probably like this.

@@ -88,7 +88,6 @@ apply() {
     mkdir -p "$conf/btop/themes"
     cp "$out/current/btop.theme" "$conf/btop/themes/current.theme"
   fi
-  if [[ -d $conf/satty ]]; then cp "$out/current/satty.css" "$conf/satty/theme.css"; fi
 
   if command -v gsettings >/dev/null; then   # Ghostty, GTK portal, libadwaita
     [[ $mode = light ]] && m=Adwaita || m=Adwaita-dark
