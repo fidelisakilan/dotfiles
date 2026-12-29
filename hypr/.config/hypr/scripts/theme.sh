@@ -6,8 +6,9 @@
 #   theme.sh opacity  transparent/opaque, remembered for dark and light separately
 #   theme.sh apply    write everything again, after editing a palette, template, the border or gaps
 #
-# A theme is ~/.config/hypr/theme/palettes/<name>/{dark,light}: key=value colors, plus
-# optionally wallpaper (a file in ~/Pictures/wallpapers) and nvim (a colorscheme).
+# A theme is ~/.config/hypr/theme/palettes/<name>/{dark,light}: key=value colors, nvim (a
+# colorscheme from a plugin in Neovim's init.lua) and optionally wallpaper (a file in
+# ~/Pictures/wallpapers).
 # Each app has a template using those keys as {{key}}. Both modes are rendered to
 # ~/.local/state/theme/{dark,light}, and "current" there links to the one in use.
 set -euo pipefail
@@ -37,7 +38,7 @@ list_fonts() { local f; for f in "${fonts[@]}"; do if fc-list -q "$f"; then echo
 
 # render <mode>: fill in every template with that mode's palette
 render() {
-  local palette="$src/palettes/$name/$1" script key value wallpaper=$default_wallpaper nvim= opacity=100 alpha
+  local palette="$src/palettes/$name/$1" script key value wallpaper=$default_wallpaper opacity=100 alpha
   [[ ${transparent[$1]} = on ]] && opacity=$opacity_on
   printf -v alpha %02x $(( (opacity * 255 + 50) / 100 ))
   printf -v opacity %d.%02d $((opacity / 100)) $((opacity % 100))
@@ -47,14 +48,13 @@ render() {
     case $key in
       ''|'#'*) ;;
       wallpaper) wallpaper=$value ;;
-      nvim) nvim=$value ;;
       *) script+="s/{{$key}}/$value/g;" ;;
     esac
   done < "$palette"
   # Wallpapers aren't in the repo, so this machine may not have it
   [[ -f $HOME/Pictures/wallpapers/$wallpaper ]] || wallpaper=$default_wallpaper
   wallpaper="$HOME/Pictures/wallpapers/$wallpaper"
-  script+="s|{{wallpaper}}|$wallpaper|g;s/{{nvim}}/$nvim/g"
+  script+="s|{{wallpaper}}|$wallpaper|g"
   mkdir -p "$out/$1"
   for template in "$src"/templates/*; do
     sed "$script" "$template" > "$out/$1/${template##*/}"
