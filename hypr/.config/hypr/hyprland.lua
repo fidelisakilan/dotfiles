@@ -102,40 +102,39 @@ hl.env("VISUAL", "nvim")
 -----------------------
 
 -- Refer to https://wiki.hypr.land/Configuring/Basics/Variables/
--- Border colors, written by theme.sh (without them Hyprland uses its own)
+-- Border colors, sizes and gaps, written by theme.sh (without them Hyprland uses its own)
 local ok, theme = pcall(dofile, os.getenv("HOME") .. "/.local/state/theme/current/hyprland.lua")
 if not ok then
 	theme = {}
 end
 
+local GAPS_IN = theme.gaps_in or 8 -- these three are set in theme.sh
+local GAPS_OUT = theme.gaps_out or 16
+local BORDER_SIZE = theme.border_size or 2
+
 hl.config({
 	general = {
-		gaps_in = 4,
-		gaps_out = 8,
-		border_size = 3,
-
+		gaps_in = GAPS_IN,
+		gaps_out = GAPS_OUT,
+		border_size = BORDER_SIZE,
 		col = {
 			active_border = theme.active_border,
 			inactive_border = theme.inactive_border,
 		},
 
-		-- Set to true to enable resizing windows by clicking and dragging on borders and gaps
 		resize_on_border = false,
 
 		-- Please see https://wiki.hypr.land/Configuring/Advanced-and-Cool/Tearing/ before you turn this on
 		allow_tearing = false,
-
 		layout = "dwindle",
 	},
 
 	decoration = {
 		active_opacity = 1.0,
 		inactive_opacity = 1.0,
-
 		shadow = {
 			enabled = false,
 		},
-
 		blur = {
 			enabled = false,
 		},
@@ -230,8 +229,8 @@ local toggle_float, toggle_column
 do
 	local TAG = "userfloat"
 	local COLUMN = "column" -- made tall by toggle_column; its size is not remembered
-	local GAP = 16 -- between windows, borders included
-	local EDGE = 11 -- to the screen edge: gaps_out + border_size
+	local GAP = 2 * (GAPS_IN + BORDER_SIZE) -- between windows, borders included
+	local EDGE = GAPS_OUT + BORDER_SIZE -- to the screen edge: gaps_out + border_size
 	local OFFSET = 40 -- cascade step when nothing fits beside
 	local state = (os.getenv("XDG_STATE_HOME") or os.getenv("HOME") .. "/.local/state") .. "/hypr-float-size"
 
@@ -623,7 +622,7 @@ hl.bind("SHIFT + XF86AudioMute", hl.dsp.exec_cmd(scripts .. "audio-switch.sh"), 
 hl.bind(
 	"XF86AudioMicMute",
 	hl.dsp.exec_cmd(
-		"wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle; notify-send -t 1500 -h string:x-dunst-stack-tag:mic Microphone \"$(wpctl get-volume @DEFAULT_AUDIO_SOURCE@)\""
+		'wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle; notify-send -t 1500 -h string:x-dunst-stack-tag:mic Microphone "$(wpctl get-volume @DEFAULT_AUDIO_SOURCE@)"'
 	),
 	locked
 )

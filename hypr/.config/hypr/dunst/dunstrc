@@ -1,15 +1,12 @@
-# Notifications. Colors and font come from theme.sh.
+# Notifications. Colors, font, frame width and gaps come from theme.sh.
 [global]
     show_age_threshold = -1
     follow = mouse
     origin = top-right
-    offset = (20, 20)
     width = 410
     height = (0, 300)
-    gap_size = 8
     padding = 12
     horizontal_padding = 14
-    frame_width = 3
     format = "<b>%s</b>\n%b"
     max_icon_size = 64
     show_indicators = false

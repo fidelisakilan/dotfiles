@@ -3,7 +3,7 @@
 #   theme.sh pick     choose a theme in fuzzel
 #   theme.sh toggle   dark/light
 #   theme.sh font     choose a font in fuzzel
-#   theme.sh apply    write everything again, after editing a palette or template
+#   theme.sh apply    write everything again, after editing a palette, template, the border or gaps
 #
 # A theme is ~/.config/hypr/theme/palettes/<name>/{dark,light}: key=value colors, plus
 # optionally wallpaper (a file in ~/Pictures/wallpapers) and nvim (a colorscheme).
@@ -17,6 +17,9 @@ out="$HOME/.local/state/theme"
 default_wallpaper=overpass-sunset.jpg
 dark_opacity=90
 light_opacity=100
+border=2   # px, for windows, dunst, fuzzel, the lock screen and slurp
+gaps_in=4    # px on each side of a window, so twice this between two; notifications too
+gaps_out=8   # px to the screen edge; notifications sit one full gap inside the window border
 fonts=("FiraCode Nerd Font" "CaskaydiaCove Nerd Font" "JetBrainsMono Nerd Font")
 
 name=$(cat "$out/name" 2>/dev/null || echo catppuccin)
@@ -34,7 +37,7 @@ render() {
   printf -v alpha %02x $(( (opacity * 255 + 50) / 100 ))
   printf -v opacity %d.%02d $((opacity / 100)) $((opacity % 100))
   [[ -f $palette ]] || die "$name has no $1 palette"
-  script="s/{{name}}/$name/g;s/{{mode}}/$1/g;s/{{font}}/$font/g;s/{{opacity}}/$opacity/g;s/{{alpha}}/$alpha/g;"
+  script="s/{{name}}/$name/g;s/{{mode}}/$1/g;s/{{font}}/$font/g;s/{{opacity}}/$opacity/g;s/{{alpha}}/$alpha/g;s/{{border}}/$border/g;s/{{gaps_in}}/$gaps_in/g;s/{{gaps_out}}/$gaps_out/g;s/{{notify_margin}}/$((gaps_out + border + 2 * gaps_in))/g;s/{{gap_between}}/$((2 * gaps_in))/g;"
   while IFS='=' read -r key value; do
     case $key in
       ''|'#'*) ;;

@@ -17,7 +17,7 @@ windows() {
 }
 # selection colors from the current theme: accent border like the windows
 . "$HOME/.local/state/theme/current/slurp.sh"
-pick() { windows | slurp -b "${shade}88" -c "${accent}ff" -s 00000000 -w 2; }
+pick() { windows | slurp -b "${shade}88" -c "${accent}ff" -s 00000000 -w "$border"; }
 
 case "$mode" in
     output)
