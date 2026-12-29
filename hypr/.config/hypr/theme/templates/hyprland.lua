@@ -1,8 +1,8 @@
 return {
 	active_border = "rgba({{blue}}ff)",
 	inactive_border = "rgba({{inactive_border}}ff)",
-	opacity = {{opacity}},
-	border_size = {{border}},
-	gaps_in = {{gaps_in}},
-	gaps_out = {{gaps_out}},
+	opacity = tonumber("{{opacity}}"),
+	border_size = tonumber("{{border}}"),
+	gaps_in = tonumber("{{gaps_in}}"),
+	gaps_out = tonumber("{{gaps_out}}"),
 }

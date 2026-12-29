@@ -548,6 +548,7 @@ hl.bind(mainMod .. " + CTRL + N", hl.dsp.exec_cmd(scripts .. "nightlight.sh"))
 hl.bind(mainMod .. " + CTRL + P", hl.dsp.exec_cmd(scripts .. "theme.sh toggle")) -- dark/light
 hl.bind(mainMod .. " + CTRL + SHIFT + P", hl.dsp.exec_cmd(scripts .. "theme.sh pick"))
 hl.bind(mainMod .. " + CTRL + SHIFT + F", hl.dsp.exec_cmd(scripts .. "theme.sh font"))
+hl.bind(mainMod .. " + CTRL + SHIFT + W", hl.dsp.exec_cmd(scripts .. "theme.sh style")) -- wallpaper style
 
 hl.bind(mainMod .. " + CTRL + L", hl.dsp.exec_cmd(scripts .. "lock.sh"))
 local blankOnRelease = false

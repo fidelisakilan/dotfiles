@@ -3,12 +3,14 @@
 #   theme.sh pick     choose a theme in fuzzel
 #   theme.sh toggle   dark/light
 #   theme.sh font     choose a font in fuzzel
+#   theme.sh style    choose a wallpaper style in fuzzel, kept when the theme changes
 #   theme.sh opacity  transparent/opaque, remembered for dark and light separately
 #   theme.sh apply    write everything again, after editing a palette, template, the border or gaps
 #
 # A theme is ~/.config/hypr/theme/palettes/<name>/{dark,light}: key=value colors, nvim (a
 # colorscheme from a plugin in Neovim's init.lua) and optionally wallpaper (a file in
-# ~/Pictures/wallpapers).
+# ~/Pictures/wallpapers), for when the style has none.
+# The wallpaper for a style is the first image in ~/Pictures/wallpapers/<theme>/<style>.
 # Each app has a template using those keys as {{key}}. Both modes are rendered to
 # ~/.local/state/theme/{dark,light}, and "current" there links to the one in use.
 set -euo pipefail
@@ -16,7 +18,9 @@ set -euo pipefail
 src="$HOME/.config/hypr/theme"
 conf="${XDG_CONFIG_HOME:-$HOME/.config}"
 out="$HOME/.local/state/theme"
+wallpapers="$HOME/Pictures/wallpapers"
 default_wallpaper=overpass-sunset.jpg
+styles=(floral anime abstract landscape minimal)
 opacity_on=90   # percent, when transparent
 border=2   # px, for windows, dunst, fuzzel, the lock screen and slurp
 gaps_in=4    # px on each side of a window, so twice this between two; notifications too
@@ -26,6 +30,7 @@ fonts=("FiraCode Nerd Font" "CaskaydiaCove Nerd Font" "JetBrainsMono Nerd Font")
 name=$(cat "$out/name" 2>/dev/null || echo catppuccin)
 mode=$(cat "$out/mode" 2>/dev/null || echo dark)
 font=$(cat "$out/font" 2>/dev/null || echo "${fonts[0]}")
+style=$(cat "$out/style" 2>/dev/null || echo "${styles[0]}")
 declare -A transparent=(
   [dark]=$(cat "$out/transparent-dark" 2>/dev/null || echo on)
   [light]=$(cat "$out/transparent-light" 2>/dev/null || echo off)
@@ -38,7 +43,7 @@ list_fonts() { local f; for f in "${fonts[@]}"; do if fc-list -q "$f"; then echo
 
 # render <mode>: fill in every template with that mode's palette
 render() {
-  local palette="$src/palettes/$name/$1" script key value wallpaper=$default_wallpaper opacity=100 alpha
+  local palette="$src/palettes/$name/$1" script key value wallpaper=$default_wallpaper styled opacity=100 alpha
   [[ ${transparent[$1]} = on ]] && opacity=$opacity_on
   printf -v alpha %02x $(( (opacity * 255 + 50) / 100 ))
   printf -v opacity %d.%02d $((opacity / 100)) $((opacity % 100))
@@ -52,9 +57,11 @@ render() {
     esac
   done < "$palette"
   # Wallpapers aren't in the repo, so this machine may not have it
-  [[ -f $HOME/Pictures/wallpapers/$wallpaper ]] || wallpaper=$default_wallpaper
-  wallpaper="$HOME/Pictures/wallpapers/$wallpaper"
-  script+="s|{{wallpaper}}|$wallpaper|g"
+  [[ -f $wallpapers/$wallpaper ]] || wallpaper=$default_wallpaper
+  wallpaper="$wallpapers/$wallpaper"
+  styled=$(find -L "$wallpapers/$name/$style" -maxdepth 1 -type f ! -name '.*' 2>/dev/null | sort | sed -n 1p || true)
+  [[ -z $styled ]] || wallpaper=$styled
+  script+="s|{{wallpaper}}|$(sed 's/[&|\\]/\\&/g' <<< "$wallpaper")|g"
   mkdir -p "$out/$1"
   for template in "$src"/templates/*; do
     sed "$script" "$template" > "$out/$1/${template##*/}"
@@ -81,6 +88,7 @@ apply() {
   ln -sfn "$mode" "$out/current"
   echo "$font" > "$out/font"
   echo "$name" > "$out/name"
+  echo "$style" > "$out/style"
   for m in dark light; do echo "${transparent[$m]}" > "$out/transparent-$m"; done
   echo "$mode" > "$out/mode"   # last: Neovim watches this folder
 
@@ -113,7 +121,7 @@ apply() {
   reload btop
 
   if [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]]; then
-    awww img --transition-type none "$(cat "$out/current/wallpaper")" || true
+    awww img --transition-type wipe --transition-duration 1 --transition-fps 120 "$(cat "$out/current/wallpaper")" || true
     hyprctl reload >/dev/null || true
     "$conf/hypr/scripts/notifications.sh" reload >/dev/null || true
   fi
@@ -132,11 +140,15 @@ case ${1:-} in
     pkill -x fuzzel && exit
     font=$(list_fonts | fuzzel --config="$out/current/fuzzel.ini" --dmenu --only-match --placeholder="Font (now ${font% Nerd Font})") || exit 0
     apply ;;
+  style)
+    pkill -x fuzzel && exit
+    style=$(printf '%s\n' "${styles[@]}" | fuzzel --config="$out/current/fuzzel.ini" --dmenu --only-match --placeholder="Wallpaper style (now $style)") || exit 0
+    apply ;;
   opacity)
     [[ ${transparent[$mode]} = on ]] && transparent[$mode]=off || transparent[$mode]=on
     apply
     [[ ${transparent[$mode]} = on ]] && text="On · $opacity_on%" || text=Off
     say opacity Transparency "$text" ;;
   apply) apply ;;
-  *) die "use pick, toggle, font, opacity or apply" ;;
+  *) die "use pick, toggle, font, style, opacity or apply" ;;
 esac
