@@ -14,7 +14,7 @@
     sort = update
     # No "(22 more)" card; it showed under every popup while notifications are off
     indicate_hidden = false
-    # Level bar for volume and brightness, as wide as the text
+    # Level bar, for apps that send one
     progress_bar_max_width = 400
     progress_bar_height = 6
     progress_bar_frame_width = 0
@@ -35,6 +35,9 @@
 # These answer a key press, so they show even while notifications are off
 [audio_status]
     stack_tag = audio
+    # One line, so a long device name does not make the card taller
+    word_wrap = false
+    ellipsize = end
     override_dbus_timeout = 1500ms
     override_pause_level = 100
 [brightness_status]
@@ -49,6 +52,10 @@
     stack_tag = nightlight
     override_dbus_timeout = 1500ms
     override_pause_level = 100
+[opacity_status]
+    stack_tag = opacity
+    override_dbus_timeout = 1500ms
+    override_pause_level = 100
 [silence_status]
     stack_tag = silence
     override_dbus_timeout = 1500ms
@@ -59,6 +66,10 @@
     override_pause_level = 100
 [stay-awake_status]
     stack_tag = stay-awake
+    override_dbus_timeout = 1500ms
+    override_pause_level = 100
+[theme_status]
+    stack_tag = theme
     override_dbus_timeout = 1500ms
     override_pause_level = 100
 [volume_status]

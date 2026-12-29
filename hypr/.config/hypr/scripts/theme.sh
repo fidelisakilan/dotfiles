@@ -3,6 +3,7 @@
 #   theme.sh pick     choose a theme in fuzzel
 #   theme.sh toggle   dark/light
 #   theme.sh font     choose a font in fuzzel
+#   theme.sh opacity  transparent/opaque, remembered for dark and light separately
 #   theme.sh apply    write everything again, after editing a palette, template, the border or gaps
 #
 # A theme is ~/.config/hypr/theme/palettes/<name>/{dark,light}: key=value colors, plus
@@ -15,8 +16,7 @@ src="$HOME/.config/hypr/theme"
 conf="${XDG_CONFIG_HOME:-$HOME/.config}"
 out="$HOME/.local/state/theme"
 default_wallpaper=overpass-sunset.jpg
-dark_opacity=90
-light_opacity=100
+opacity_on=90   # percent, when transparent
 border=2   # px, for windows, dunst, fuzzel, the lock screen and slurp
 gaps_in=4    # px on each side of a window, so twice this between two; notifications too
 gaps_out=8   # px to the screen edge; notifications sit one full gap inside the window border
@@ -25,15 +25,20 @@ fonts=("FiraCode Nerd Font" "CaskaydiaCove Nerd Font" "JetBrainsMono Nerd Font")
 name=$(cat "$out/name" 2>/dev/null || echo catppuccin)
 mode=$(cat "$out/mode" 2>/dev/null || echo dark)
 font=$(cat "$out/font" 2>/dev/null || echo "${fonts[0]}")
+declare -A transparent=(
+  [dark]=$(cat "$out/transparent-dark" 2>/dev/null || echo on)
+  [light]=$(cat "$out/transparent-light" 2>/dev/null || echo off)
+)
 
+say() { "$conf/hypr/scripts/notify.sh" "$@" || true; }
 die() { echo "theme.sh: $*" >&2; exit 1; }
 list() { (cd "$src/palettes" && printf '%s\n' *); }
 list_fonts() { local f; for f in "${fonts[@]}"; do if fc-list -q "$f"; then echo "$f"; fi; done; }
 
 # render <mode>: fill in every template with that mode's palette
 render() {
-  local palette="$src/palettes/$name/$1" script key value wallpaper=$default_wallpaper nvim= opacity=$dark_opacity alpha
-  [[ $1 = light ]] && opacity=$light_opacity
+  local palette="$src/palettes/$name/$1" script key value wallpaper=$default_wallpaper nvim= opacity=100 alpha
+  [[ ${transparent[$1]} = on ]] && opacity=$opacity_on
   printf -v alpha %02x $(( (opacity * 255 + 50) / 100 ))
   printf -v opacity %d.%02d $((opacity / 100)) $((opacity % 100))
   [[ -f $palette ]] || die "$name has no $1 palette"
@@ -76,6 +81,7 @@ apply() {
   ln -sfn "$mode" "$out/current"
   echo "$font" > "$out/font"
   echo "$name" > "$out/name"
+  for m in dark light; do echo "${transparent[$m]}" > "$out/transparent-$m"; done
   echo "$mode" > "$out/mode"   # last: Neovim watches this folder
 
   # Apps that only look in their own config folder
@@ -118,11 +124,19 @@ case ${1:-} in
     pkill -x fuzzel && exit
     name=$(list | fuzzel --config="$out/current/fuzzel.ini" --dmenu --only-match --placeholder="Theme (now $name)") || exit 0
     apply ;;
-  toggle) [[ $mode = dark ]] && mode=light || mode=dark; apply ;;
+  toggle)
+    [[ $mode = dark ]] && mode=light || mode=dark
+    apply
+    say theme Appearance "${mode^}" ;;
   font)
     pkill -x fuzzel && exit
     font=$(list_fonts | fuzzel --config="$out/current/fuzzel.ini" --dmenu --only-match --placeholder="Font (now ${font% Nerd Font})") || exit 0
     apply ;;
+  opacity)
+    [[ ${transparent[$mode]} = on ]] && transparent[$mode]=off || transparent[$mode]=on
+    apply
+    [[ ${transparent[$mode]} = on ]] && text="On · $opacity_on%" || text=Off
+    say opacity Transparency "$text" ;;
   apply) apply ;;
-  *) die "use pick, toggle, font or apply" ;;
+  *) die "use pick, toggle, font, opacity or apply" ;;
 esac

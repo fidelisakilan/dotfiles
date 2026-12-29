@@ -28,12 +28,10 @@ hl.monitor({
 })
 
 hl.config({
-	-- Don't upscale XWayland apps (blurry at scale 2); they scale themselves instead
 	xwayland = {
 		force_zero_scaling = true,
 		use_nearest_neighbor = false,
 	},
-	-- Don't flip the monitor into HDR when a fullscreen app asks; HDR looks dull on the ~450-nit AOC
 	render = {
 		cm_auto_hdr = 0,
 	},
@@ -58,13 +56,13 @@ hl.on("hyprland.start", function()
 	hl.exec_cmd(
 		"dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP PATH && systemctl --user restart xdg-desktop-portal xdg-desktop-portal-gtk"
 	)
-	hl.exec_cmd("awww-daemon") -- wallpaper; restores the last image, set by theme.sh
-	hl.exec_cmd("echo Xft.dpi: " .. (host.dpi or 192) .. " | xrdb -merge") -- DPI for XWayland apps (pairs with xwayland.force_zero_scaling)
-	hl.exec_cmd(scripts .. "notifications.sh") -- dunst
-	hl.exec_cmd("hypridle") -- screensaver, lock and displays off when idle: hypridle.conf
-	hl.exec_cmd("rm -f $XDG_RUNTIME_DIR/nightlight-toggled; hyprsunset") -- night light: schedule in hyprsunset.conf
-	hl.exec_cmd(scripts .. "password-prompt.py") -- admin password prompts, in fuzzel
-	hl.exec_cmd("handy --start-hidden") -- dictation app
+	hl.exec_cmd("awww-daemon")
+	hl.exec_cmd("echo Xft.dpi: " .. (host.dpi or 192) .. " | xrdb -merge")
+	hl.exec_cmd(scripts .. "notifications.sh")
+	hl.exec_cmd("hypridle")
+	hl.exec_cmd("rm -f $XDG_RUNTIME_DIR/nightlight-toggled; hyprsunset")
+	hl.exec_cmd(scripts .. "password-prompt.py")
+	hl.exec_cmd("handy --start-hidden")
 end)
 
 -------------------------------
@@ -108,7 +106,7 @@ if not ok then
 	theme = {}
 end
 
-local GAPS_IN = theme.gaps_in or 8 -- these three are set in theme.sh
+local GAPS_IN = theme.gaps_in or 8
 local GAPS_OUT = theme.gaps_out or 16
 local BORDER_SIZE = theme.border_size or 2
 
@@ -202,8 +200,8 @@ hl.config({
 		mouse_move_enables_dpms = false,
 	},
 	cursor = {
-		inactive_timeout = 3, -- Hide the cursor after 3 s without mouse movement
-		hide_on_key_press = true, -- Hide the cursor while typing
+		inactive_timeout = 3,
+		hide_on_key_press = true,
 	},
 })
 
@@ -214,7 +212,7 @@ hl.config({
 hl.config({
 	input = {
 		kb_layout = "us",
-		sensitivity = 0, -- -1.0 - 1.0, 0 means no modification
+		sensitivity = 0,
 		accel_profile = "flat",
 	},
 })
@@ -485,11 +483,10 @@ hl.bind(mainMod .. " + T", function()
 	toggle_float(hl.get_active_window())
 end)
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen())
--- Fake fullscreen: window stays tiled, the app thinks it's fullscreen
 hl.bind(mainMod .. " + CTRL + F", hl.dsp.window.fullscreen_state({ internal = 0, client = 2, action = "toggle" }))
 -- Maximize: fills the screen but keeps the gaps
 hl.bind(mainMod .. " + M", hl.dsp.window.fullscreen({ mode = "maximized" }))
-hl.bind(mainMod .. " + Backspace", hl.dsp.window.set_prop({ prop = "opaque", value = "toggle" }))
+hl.bind(mainMod .. " + Backspace", hl.dsp.exec_cmd(scripts .. "theme.sh opacity")) -- transparent/opaque
 hl.bind(mainMod .. " + V", hl.dsp.layout("togglesplit")) -- dwindle only
 -- Tall half-width column instead of the full width, and back
 hl.bind(mainMod .. " + SHIFT + V", function()
@@ -540,14 +537,10 @@ end
 hl.bind(mainMod .. " + S", hl.dsp.workspace.toggle_special("magic"))
 hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special:magic" }))
 
--- Scroll through existing workspaces with mainMod + scroll
--- hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
--- hl.bind(mainMod .. " + mouse_up",   hl.dsp.focus({ workspace = "e-1" }))
-
 -- Notifications
 hl.bind(mainMod .. " + comma", hl.dsp.exec_cmd("dunstctl close"))
-hl.bind(mainMod .. " + CTRL + comma", hl.dsp.exec_cmd(scripts .. "notifications.sh silence")) -- silence
-hl.bind(mainMod .. " + grave", hl.dsp.exec_cmd(scripts .. "status.sh")) -- time and battery
+hl.bind(mainMod .. " + CTRL + comma", hl.dsp.exec_cmd(scripts .. "notifications.sh silence"))
+hl.bind(mainMod .. " + grave", hl.dsp.exec_cmd(scripts .. "status.sh"))
 
 -- Toggles
 hl.bind(mainMod .. " + CTRL + I", hl.dsp.exec_cmd(scripts .. "stay-awake.sh"))
@@ -556,7 +549,6 @@ hl.bind(mainMod .. " + CTRL + P", hl.dsp.exec_cmd(scripts .. "theme.sh toggle"))
 hl.bind(mainMod .. " + CTRL + SHIFT + P", hl.dsp.exec_cmd(scripts .. "theme.sh pick"))
 hl.bind(mainMod .. " + CTRL + SHIFT + F", hl.dsp.exec_cmd(scripts .. "theme.sh font"))
 
--- Lock screen
 hl.bind(mainMod .. " + CTRL + L", hl.dsp.exec_cmd(scripts .. "lock.sh"))
 local blankOnRelease = false
 hl.bind("Escape", function()
@@ -570,20 +562,17 @@ hl.bind("Escape", function()
 	blankOnRelease = false
 end, { locked = true, non_consuming = true, transparent = true, release = true })
 
--- Screenshots (grim + slurp + satty)
 local shot = scripts .. "screenshot.sh"
 hl.bind("Print", hl.dsp.exec_cmd(shot))
 hl.bind("SHIFT + Print", hl.dsp.exec_cmd(shot .. " output"))
 
--- Dictation (Handy): hold F9 to talk and release to paste, or tap F9 to start and tap again to stop.
--- Handy only has a toggle command, so the binds time the key: released within 300 ms = tap.
 local dictation = { locked = false, stopping = false, held = false, press = 0 }
 local function toggleDictation()
 	hl.exec_cmd("handy --toggle-transcription")
 end
 hl.bind("F9", function()
 	toggleDictation()
-	dictation.stopping = dictation.locked -- this press ends a tapped recording, so its release does nothing
+	dictation.stopping = dictation.locked
 	dictation.locked = false
 	dictation.held = false
 	dictation.press = dictation.press + 1
@@ -619,13 +608,7 @@ hl.bind("ALT + XF86AudioRaiseVolume", volume("1%+"), repeating)
 hl.bind("ALT + XF86AudioLowerVolume", volume("1%-"), repeating)
 hl.bind("XF86AudioMute", hl.dsp.exec_cmd(scripts .. "volume.sh mute"), locked)
 hl.bind("SHIFT + XF86AudioMute", hl.dsp.exec_cmd(scripts .. "audio-switch.sh"), locked)
-hl.bind(
-	"XF86AudioMicMute",
-	hl.dsp.exec_cmd(
-		'wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle; notify-send -t 1500 -h string:x-dunst-stack-tag:mic Microphone "$(wpctl get-volume @DEFAULT_AUDIO_SOURCE@)"'
-	),
-	locked
-)
+hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd(scripts .. "mic.sh"), locked)
 hl.bind("XF86MonBrightnessUp", brightness("+5"), repeating)
 hl.bind("XF86MonBrightnessDown", brightness("-5"), repeating)
 hl.bind("ALT + XF86MonBrightnessUp", brightness("+1"), repeating)
@@ -644,8 +627,6 @@ hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), locked)
 -- See https://wiki.hypr.land/Configuring/Basics/Window-Rules/
 -- and https://wiki.hypr.land/Configuring/Basics/Workspace-Rules/
 
--- File pickers open landscape and centered instead of tall and narrow
--- 1200x800, or 80% x 85% of the monitor where that doesn't fit (silver)
 local picker_size = "min(1200,monitor_w*0.8) min(800,monitor_h*0.85)"
 hl.window_rule({
 	name = "file-picker-portal",

@@ -9,7 +9,7 @@ exec 9>"${XDG_RUNTIME_DIR:-/tmp}/brightness.lock"
 flock -n 9 || exit 0
 
 show() {
-  [[ $1 ]] && notify-send -t 1500 -h string:x-dunst-stack-tag:brightness -h "int:value:$1" "Brightness $1%"
+  [[ $1 ]] && "${0%/*}/notify.sh" brightness Brightness "$1%"
 }
 
 monitor=$(hyprctl monitors -j | jq -r '.[] | select(.focused).name')

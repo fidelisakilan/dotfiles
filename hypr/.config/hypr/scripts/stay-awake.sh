@@ -3,10 +3,10 @@
 # running, so the screen still locks before suspend.
 if systemctl --user -q is-active stay-awake; then
   systemctl --user stop stay-awake
-  text="Stay awake off"
+  text=Off
 else
   systemd-run --user -q --collect --unit=stay-awake \
     systemd-inhibit --what=idle --who=stay-awake --why="Turned on by hand" sleep infinity
-  text="Stay awake on"
+  text=On
 fi
-notify-send -t 1500 -h string:x-dunst-stack-tag:stay-awake "$text"
+"${0%/*}/notify.sh" stay-awake "Stay awake" $text

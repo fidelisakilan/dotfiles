@@ -7,8 +7,8 @@ conf=~/.config/hypr/dunst/dunstrc
 theme=~/.local/state/theme/current/dunst.conf
 if [[ ${1:-} == silence ]]; then
   dunstctl set-paused toggle
-  [[ $(dunstctl is-paused) == true ]] && state=off || state=on
-  exec notify-send -t 1500 -h string:x-dunst-stack-tag:silence "Notifications $state"
+  [[ $(dunstctl is-paused) == true ]] && text=Off || text=On
+  exec "${0%/*}/notify.sh" silence Notifications $text
 fi
 
 # busctl only looks; dunstctl would make D-Bus start a dunst without our config
