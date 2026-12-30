@@ -20,8 +20,8 @@ conf="${XDG_CONFIG_HOME:-$HOME/.config}"
 out="$HOME/.local/state/theme"
 wallpapers="$HOME/Pictures/wallpapers"
 default_wallpaper=overpass-sunset.jpg
-styles=(floral anime landscape minimal videogame)
-opacity_on=90   # percent, when transparent
+styles=(floral anime landscape minimal videogame color)
+declare -A opacity_on=([dark]=90 [light]=95)   # percent, when transparent
 border=2   # px, for windows, dunst, fuzzel, the lock screen and slurp
 gaps_in=4    # px on each side of a window, so twice this between two; notifications too
 gaps_out=8   # px to the screen edge; notifications sit one full gap inside the window border
@@ -44,7 +44,7 @@ list_fonts() { local f; for f in "${fonts[@]}"; do if fc-list -q "$f"; then echo
 # render <mode>: fill in every template with that mode's palette
 render() {
   local palette="$src/palettes/$name/$1" script key value wallpaper=$default_wallpaper styled opacity=100 alpha
-  [[ ${transparent[$1]} = on ]] && opacity=$opacity_on
+  [[ ${transparent[$1]} = on ]] && opacity=${opacity_on[$1]}
   printf -v alpha %02x $(( (opacity * 255 + 50) / 100 ))
   printf -v opacity %d.%02d $((opacity / 100)) $((opacity % 100))
   [[ -f $palette ]] || die "$name has no $1 palette"
@@ -147,7 +147,7 @@ case ${1:-} in
   opacity)
     [[ ${transparent[$mode]} = on ]] && transparent[$mode]=off || transparent[$mode]=on
     apply
-    [[ ${transparent[$mode]} = on ]] && text="On · $opacity_on%" || text=Off
+    [[ ${transparent[$mode]} = on ]] && text="On · ${opacity_on[$mode]}%" || text=Off
     say opacity Transparency "$text" ;;
   apply) apply ;;
   *) die "use pick, toggle, font, style, opacity or apply" ;;
