@@ -25,6 +25,12 @@ declare -A opacity_on=([dark]=90 [light]=95)   # percent, when transparent
 border=2   # px, for windows, dunst, fuzzel, the lock screen and slurp
 gaps_in=4    # px on each side of a window, so twice this between two; notifications too
 gaps_out=8   # px to the screen edge; notifications sit one full gap inside the window border
+# Sizes that hosts/<hostname>.sh may override, for a smaller or scaled screen
+notify_width=410 notify_font=12                  # px, pt
+launcher_width=45 launcher_font=13 launcher_line=28   # characters, pt, px
+lock_scale=100   # percent; hyprlock ignores the monitor's scale
+host_sizes="$conf/hypr/hosts/$(</proc/sys/kernel/hostname).sh"
+[[ ! -f $host_sizes ]] || . "$host_sizes"
 fonts=("FiraCode Nerd Font" "CaskaydiaCove Nerd Font" "JetBrainsMono Nerd Font")
 
 name=$(cat "$out/name" 2>/dev/null || echo catppuccin)
@@ -49,6 +55,13 @@ render() {
   printf -v opacity %d.%02d $((opacity / 100)) $((opacity % 100))
   [[ -f $palette ]] || die "$name has no $1 palette"
   script="s/{{name}}/$name/g;s/{{mode}}/$1/g;s/{{font}}/$font/g;s/{{opacity}}/$opacity/g;s/{{alpha}}/$alpha/g;s/{{border}}/$border/g;s/{{gaps_in}}/$gaps_in/g;s/{{gaps_out}}/$gaps_out/g;s/{{notify_margin}}/$((gaps_out + border + 2 * gaps_in))/g;s/{{gap_between}}/$((2 * gaps_in))/g;"
+  for key in notify_width notify_font launcher_width launcher_font launcher_line; do
+    script+="s/{{$key}}/${!key}/g;"
+  done
+  # The lock screen's sizes at 100%; the clock is in 1/1024 pt
+  for key in lock_box_w=380 lock_box_h=66 lock_wide_w=640 lock_clock_h=140 lock_fail_h=64 lock_fail_y=75 lock_clock_font=73728; do
+    script+="s/{{${key%=*}}}/$(( ${key#*=} * lock_scale / 100 ))/g;"
+  done
   while IFS='=' read -r key value; do
     case $key in
       ''|'#'*) ;;

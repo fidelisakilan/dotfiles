@@ -1,9 +1,8 @@
-# Notifications. Colors, font, frame width and gaps come from theme.sh.
+# Notifications. Colors, font, width, frame width and gaps come from theme.sh.
 [global]
     show_age_threshold = -1
     follow = mouse
     origin = top-right
-    width = 410
     height = (0, 300)
     padding = 12
     horizontal_padding = 14
