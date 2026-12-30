@@ -17,6 +17,13 @@ install_fedora() {
     xdg-terminal-exec grim slurp satty wl-clipboard hyprsunset brightnessctl playerctl \
     btop nnn yazi jq stow xrdb ddcutil libnotify gtk3 pulseaudio-utils python3-gobject uv ly
   uv tool install terminaltexteffects  # tte, for the screensaver
+  # Fedora only packages FiraCode without the Nerd Font icons
+  if ! fc-list -q "FiraCode Nerd Font"; then
+    mkdir -p ~/.local/share/fonts/FiraCode
+    curl -fsSL https://github.com/ryanoasis/nerd-fonts/releases/latest/download/FiraCode.tar.xz |
+      tar -xJ -C ~/.local/share/fonts/FiraCode --wildcards '*.ttf'
+    fc-cache -f
+  fi
 }
 
 install_arch() {
