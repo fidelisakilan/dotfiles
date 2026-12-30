@@ -9,3 +9,5 @@ config-file = ?config.linux
 keybind = ctrl+enter=unbind
 app-notifications = no-clipboard-copy
 resize-overlay = never
+# This machine only, not in the repo
+config-file = ?config.local
